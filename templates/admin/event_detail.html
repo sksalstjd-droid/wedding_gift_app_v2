@@ -2,31 +2,223 @@
 {% block title %}{{ event.event_name }} 관리{% endblock %}
 {% block content %}
 <section class="page-title-box">
-    <h1>{{ event.event_name }}</h1>
-    <p class="muted">코드 {{ event.event_code }} · 상태 {{ event.status }} · 입력 {{ gift_count }}건</p>
-</section>
-
-<section class="form-card link-card">
-    <h2>공유 링크</h2>
-    <label>
-        입력 링크
-        <input class="form-input" readonly value="{{ url_for('event.login', event_code=event.event_code, _external=True) }}">
-    </label>
-    <div class="action-row">
-        <a class="primary-link" href="{{ url_for('event.login', event_code=event.event_code) }}">입력 화면 열기</a>
-        <a class="small-button" href="{{ url_for('admin.edit_event', event_id=event.id) }}">설정 수정</a>
+    <div class="admin-detail-title">
+        <div>
+            <h1>{{ event.event_name }}</h1>
+            <p class="muted">코드 {{ event.event_code }} · {{ '진행중' if event.status == 'active' else '마감' }}</p>
+        </div>
+        <a class="small-button" href="{{ url_for('admin.events') }}">목록</a>
     </div>
 </section>
 
-<section class="danger-zone">
-    <h2>보관 처리</h2>
-    <p class="muted">보관 처리하면 기본 이벤트 목록에서 숨겨집니다. 데이터는 즉시 삭제하지 않습니다.</p>
-    <form method="post" action="{{ url_for('admin.archive_event', event_id=event.id) }}" data-app-confirm data-confirm-danger="1" data-confirm-title="이벤트를 보관할까요?" data-confirm-message="데이터는 삭제하지 않고 보관 상태로 변경됩니다." data-confirm-text="보관">
-        <label>
-            확인용 이벤트명
-            <input class="form-input" name="confirm_event_name" placeholder="{{ event.event_name }}" required>
-        </label>
-        <button class="danger-button" type="submit">보관 처리</button>
-    </form>
-</section>
+<nav class="admin-tabs">
+    <a class="{{ 'active' if tab == 'overview' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='overview') }}">개요</a>
+    <a class="{{ 'active' if tab == 'records' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='records') }}">내역</a>
+    <a class="{{ 'active' if tab == 'stats' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='stats') }}">통계</a>
+    <a class="{{ 'active' if tab == 'settings' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='settings') }}">설정</a>
+    <a class="{{ 'active' if tab == 'logs' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='logs') }}">로그</a>
+</nav>
+
+{% if tab == 'overview' %}
+    <section class="summary-grid admin-summary-grid">
+        <div class="summary-card">
+            <span>총 입력 건수</span>
+            <strong>{{ stats.count }}건</strong>
+        </div>
+        <div class="summary-card">
+            <span>총액</span>
+            <strong>{{ stats.amount|money }}</strong>
+        </div>
+        <div class="summary-card">
+            <span>식권</span>
+            <strong>{{ stats.tickets }}장</strong>
+        </div>
+        <div class="summary-card">
+            <span>상태</span>
+            <strong>{{ '진행중' if event.status == 'active' else '마감' }}</strong>
+        </div>
+    </section>
+
+    <section class="form-card link-card">
+        <h2>기본 정보</h2>
+        <div class="admin-info-list">
+            <div><span>이벤트명</span><strong>{{ event.event_name }}</strong></div>
+            <div><span>생성일</span><strong>{{ event.created_at|dt }}</strong></div>
+            <div><span>입력 링크</span><input class="form-input" readonly value="{{ url_for('event.login', event_code=event.event_code, _external=True) }}"></div>
+            <div><span>신랑 이름</span><strong>{{ event.groom_name or '-' }}</strong></div>
+            <div><span>신부 이름</span><strong>{{ event.bride_name or '-' }}</strong></div>
+            <div><span>side A 표시명</span><strong>{{ event.side_a_label }}</strong></div>
+            <div><span>side B 표시명</span><strong>{{ event.side_b_label }}</strong></div>
+        </div>
+        <div class="action-row">
+            <a class="primary-link" href="{{ url_for('event.login', event_code=event.event_code) }}">입력 링크 열기</a>
+            <button type="button" class="small-button copy-link-button" data-copy-text="{{ url_for('event.login', event_code=event.event_code, _external=True) }}">입력 링크 복사</button>
+        </div>
+    </section>
+
+    <section class="form-card">
+        <h2>최근 활동</h2>
+        {% if not recent_logs %}
+            <p class="muted">아직 활동 로그가 없습니다.</p>
+        {% else %}
+            <div class="admin-log-list">
+                {% for log in recent_logs %}
+                    <div class="admin-log-row">
+                        <span>{{ log.created_at|dt }}</span>
+                        <strong>{{ log.actor_name or '-' }}</strong>
+                        <span>{{ log.action }}</span>
+                        <em>{{ log.detail or '' }}</em>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+{% elif tab == 'records' %}
+    <section class="form-card">
+        <h2>최근 내역</h2>
+        <div class="action-row">
+            <a class="primary-link" href="{{ url_for('event.records', event_code=event.event_code) }}">입력자용 내역 열기</a>
+        </div>
+        <div class="admin-mini-list">
+            {% for gift in recent_gifts %}
+                <div class="mini-record">
+                    <div class="record-main">
+                        <strong>#{{ gift.envelope_no }} {{ gift.name }}</strong>
+                        <span>{{ gift.amount|money }}</span>
+                    </div>
+                    <p class="muted">{{ event.side_label(gift.side) }} · {{ gift.relation or '미분류' }} · 식권 {{ gift.meal_ticket_count }}장</p>
+                </div>
+            {% else %}
+                <p class="muted">아직 입력된 내역이 없습니다.</p>
+            {% endfor %}
+        </div>
+    </section>
+{% elif tab == 'stats' %}
+    <section class="summary-grid admin-summary-grid">
+        <div class="summary-card accent">
+            <span>총액</span>
+            <strong>{{ stats.amount|money }}</strong>
+        </div>
+        <div class="summary-card">
+            <span>입력 건수</span>
+            <strong>{{ stats.count }}건</strong>
+        </div>
+        <div class="summary-card">
+            <span>식권 수</span>
+            <strong>{{ stats.tickets }}장</strong>
+        </div>
+        <div class="summary-card">
+            <span>엑셀</span>
+            <strong><a class="text-link" href="{{ url_for('event.export', event_code=event.event_code) }}">다운로드</a></strong>
+        </div>
+    </section>
+    <section class="form-card">
+        <h2>측별 통계</h2>
+        <div class="admin-stat-list">
+            {% for row in stats.side_stats %}
+                <div>
+                    <strong>{{ row.label }}</strong>
+                    <span>{{ row.count }}건 · {{ row.amount|money }} · 식권 {{ row.tickets }}장</span>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="action-row">
+            <a class="small-button" href="{{ url_for('event.summary', event_code=event.event_code) }}">입력자용 통계 열기</a>
+        </div>
+    </section>
+{% elif tab == 'settings' %}
+    <section class="form-card">
+        <h2>이벤트 설정</h2>
+        <p class="muted">측 순서를 변경하면 기존 입력 내역의 표시명도 함께 바뀝니다.</p>
+        <form method="post" action="{{ url_for('admin.edit_event', event_id=event.id) }}" class="stack-form">
+            <div class="two-col">
+                <label>
+                    신랑 이름
+                    <input class="form-input" name="groom_name" value="{{ event.groom_name or '' }}" required>
+                </label>
+                <label>
+                    신부 이름
+                    <input class="form-input" name="bride_name" value="{{ event.bride_name or '' }}" required>
+                </label>
+            </div>
+            <fieldset class="admin-fieldset">
+                <legend>측 순서</legend>
+                <div class="side-toggle">
+                    <label class="side-option">
+                        <input type="radio" name="side_order" value="groom_first" {% if side_order == 'groom_first' %}checked{% endif %}>
+                        <span>신랑측 먼저</span>
+                    </label>
+                    <label class="side-option">
+                        <input type="radio" name="side_order" value="bride_first" {% if side_order == 'bride_first' %}checked{% endif %}>
+                        <span>신부측 먼저</span>
+                    </label>
+                </div>
+            </fieldset>
+            <div class="two-col">
+                <label>
+                    새 입력 PIN
+                    <input class="form-input" name="input_pin" type="password" inputmode="numeric" placeholder="변경할 때만 입력">
+                </label>
+                <label>
+                    새 입력 PIN 확인
+                    <input class="form-input" name="input_pin_confirm" type="password" inputmode="numeric">
+                </label>
+            </div>
+            <p class="muted">입력 PIN: 설정됨</p>
+            <button class="primary-button" type="submit">설정 저장</button>
+        </form>
+    </section>
+
+    <section class="danger-zone">
+        <h2>상태 관리</h2>
+        {% if event.status == 'archived' %}
+            <form method="post" action="{{ url_for('admin.unarchive_event', event_id=event.id) }}">
+                <button class="primary-button" type="submit">입력 마감 해제</button>
+            </form>
+        {% else %}
+            <p class="muted">입력 마감은 입력자 운영 관리 또는 보관 처리에서 실행할 수 있습니다.</p>
+            <form method="post" action="{{ url_for('admin.archive_event', event_id=event.id) }}" data-app-confirm data-confirm-danger="1" data-confirm-title="입력을 마감할까요?" data-confirm-message="입력자는 조회만 가능해집니다." data-confirm-text="마감">
+                <label>
+                    확인용 이벤트명
+                    <input class="form-input" name="confirm_event_name" placeholder="{{ event.event_name }}" required>
+                </label>
+                <button class="danger-button" type="submit">입력 마감</button>
+            </form>
+        {% endif %}
+    </section>
+{% elif tab == 'logs' %}
+    <section class="form-card">
+        <h2>활동 로그</h2>
+        {% if recent_logs %}
+            <div class="admin-log-list">
+                {% for log in recent_logs %}
+                    <div class="admin-log-row">
+                        <span>{{ log.created_at|dt }}</span>
+                        <strong>{{ log.actor_name or '-' }}</strong>
+                        <span>{{ log.action }}</span>
+                        <em>{{ log.detail or '' }}</em>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">표시할 로그가 없습니다.</p>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll("[data-copy-text]").forEach((button) => {
+    button.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(button.dataset.copyText || "");
+            button.textContent = "복사 완료";
+            setTimeout(() => { button.textContent = "입력 링크 복사"; }, 1400);
+        } catch (error) {
+            window.prompt("입력 링크를 복사해 주세요.", button.dataset.copyText || "");
+        }
+    });
+});
+</script>
 {% endblock %}

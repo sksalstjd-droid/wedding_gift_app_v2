@@ -4,7 +4,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from werkzeug.security import check_password_hash
 
 from extensions import db
-from models import AdminUser, Event, log_action, utc_now
+from models import AdminUser, AuditLog, Event, Gift, log_action, utc_now
 from services.event_codes import generate_event_code
 from services.security import hash_secret, is_safe_next_url, require_system_admin
 
@@ -13,6 +13,37 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 def build_event_name(groom_name: str, bride_name: str) -> str:
     return f"{groom_name}♡{bride_name} 결혼식"
+
+
+def side_labels_from_order(side_order: str) -> tuple[str, str]:
+    if side_order == "groom_first":
+        return "신랑측", "신부측"
+    return "신부측", "신랑측"
+
+
+def current_side_order(event: Event) -> str:
+    return "groom_first" if event.side_a_label == "신랑측" and event.side_b_label == "신부측" else "bride_first"
+
+
+def event_stats(event: Event) -> dict:
+    active_gifts = Gift.query.filter(Gift.event_id == event.id, Gift.deleted_at.is_(None)).all()
+    side_stats = []
+    for side in ("a", "b"):
+        side_gifts = [gift for gift in active_gifts if gift.side == side]
+        side_stats.append(
+            {
+                "label": event.side_label(side),
+                "count": len(side_gifts),
+                "amount": sum(gift.amount for gift in side_gifts),
+                "tickets": sum(gift.meal_ticket_count for gift in side_gifts),
+            }
+        )
+    return {
+        "count": len(active_gifts),
+        "amount": sum(gift.amount for gift in active_gifts),
+        "tickets": sum(gift.meal_ticket_count for gift in active_gifts),
+        "side_stats": side_stats,
+    }
 
 
 @admin_bp.route("/login", methods=["GET", "POST"])
@@ -54,15 +85,16 @@ def new_event():
     if request.method == "POST":
         groom_name = request.form.get("groom_name", "").strip()
         bride_name = request.form.get("bride_name", "").strip()
-        event_name = request.form.get("event_name", "").strip()
-        if groom_name and bride_name:
-            event_name = build_event_name(groom_name, bride_name)
-        side_a_label = request.form.get("side_a_label", "신부측").strip() or "신부측"
-        side_b_label = request.form.get("side_b_label", "신랑측").strip() or "신랑측"
+        event_name = build_event_name(groom_name, bride_name) if groom_name and bride_name else ""
+        side_a_label, side_b_label = side_labels_from_order(request.form.get("side_order", "bride_first"))
         input_pin = request.form.get("input_pin", "").strip()
+        input_pin_confirm = request.form.get("input_pin_confirm", "").strip()
 
-        if not event_name or not input_pin:
-            flash("이벤트명과 입력 PIN은 필수입니다.", "error")
+        if not groom_name or not bride_name or not input_pin:
+            flash("신랑 이름, 신부 이름, 입력 PIN은 필수입니다.", "error")
+            return render_template("admin/event_form.html", event=None)
+        if input_pin != input_pin_confirm:
+            flash("입력 PIN 확인이 일치하지 않습니다.", "error")
             return render_template("admin/event_form.html", event=None)
 
         event_code = generate_event_code()
@@ -98,8 +130,32 @@ def new_event():
 @require_system_admin
 def event_detail(event_id: int):
     event = Event.query.get_or_404(event_id)
-    gift_count = event.gifts.filter_by(deleted_at=None).count()
-    return render_template("admin/event_detail.html", event=event, gift_count=gift_count)
+    tab = request.args.get("tab", "overview")
+    valid_tabs = {"overview", "records", "stats", "settings", "logs"}
+    if tab not in valid_tabs:
+        tab = "overview"
+    stats = event_stats(event)
+    recent_gifts = (
+        Gift.query.filter(Gift.event_id == event.id, Gift.deleted_at.is_(None))
+        .order_by(Gift.created_at.desc(), Gift.id.desc())
+        .limit(10)
+        .all()
+    )
+    recent_logs = (
+        AuditLog.query.filter(AuditLog.event_id == event.id)
+        .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
+        .limit(50 if tab == "logs" else 10)
+        .all()
+    )
+    return render_template(
+        "admin/event_detail.html",
+        event=event,
+        tab=tab,
+        stats=stats,
+        recent_gifts=recent_gifts,
+        recent_logs=recent_logs,
+        side_order=current_side_order(event),
+    )
 
 
 @admin_bp.route("/events/<int:event_id>/edit", methods=["GET", "POST"])
@@ -109,17 +165,27 @@ def edit_event(event_id: int):
     if request.method == "POST":
         groom_name = request.form.get("groom_name", "").strip()
         bride_name = request.form.get("bride_name", "").strip()
-        event.groom_name = groom_name or event.groom_name
-        event.bride_name = bride_name or event.bride_name
-        if groom_name and bride_name:
-            event.event_name = build_event_name(groom_name, bride_name)
-        else:
-            event.event_name = request.form.get("event_name", "").strip() or event.event_name
-        event.side_a_label = request.form.get("side_a_label", "").strip() or "신부측"
-        event.side_b_label = request.form.get("side_b_label", "").strip() or "신랑측"
         input_pin = request.form.get("input_pin", "").strip()
+        input_pin_confirm = request.form.get("input_pin_confirm", "").strip()
+        if not groom_name or not bride_name:
+            flash("신랑 이름과 신부 이름은 필수입니다.", "error")
+            return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
+        if input_pin and input_pin != input_pin_confirm:
+            flash("새 입력 PIN 확인이 일치하지 않습니다.", "error")
+            return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
+
+        event.groom_name = groom_name
+        event.bride_name = bride_name
+        event.event_name = build_event_name(groom_name, bride_name)
+        event.side_a_label, event.side_b_label = side_labels_from_order(request.form.get("side_order", "bride_first"))
         if input_pin:
             event.input_pin_hash = hash_secret(input_pin)
+            log_action(
+                event_id=event.id,
+                actor_type="system_admin",
+                actor_name="system_admin",
+                action="event_pin_update",
+            )
         event.updated_at = utc_now()
         log_action(
             event_id=event.id,
@@ -129,7 +195,7 @@ def edit_event(event_id: int):
         )
         db.session.commit()
         flash("이벤트 설정을 저장했습니다.", "success")
-        return redirect(url_for("admin.event_detail", event_id=event.id))
+        return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
     return render_template("admin/event_form.html", event=event)
 
 
@@ -169,4 +235,4 @@ def unarchive_event(event_id: int):
     )
     db.session.commit()
     flash("입력 마감을 해제했습니다.", "success")
-    return redirect(url_for("admin.event_detail", event_id=event.id))
+    return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
