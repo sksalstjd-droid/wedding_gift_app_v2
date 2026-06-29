@@ -1,0 +1,527 @@
+.records-page {
+    padding-bottom: 96px;
+}
+
+.records-toast-area {
+    position: fixed;
+    left: max(14px, calc((100vw - 520px) / 2 + 14px));
+    right: max(14px, calc((100vw - 520px) / 2 + 14px));
+    bottom: 84px;
+    z-index: 80;
+    pointer-events: none;
+}
+
+.records-toast-message {
+    padding: 9px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    animation: recordsToastFadeOut 2.6s ease forwards;
+}
+
+.records-toast-success {
+    border: 1px solid var(--line-success);
+    background: var(--surface-success);
+    color: var(--success);
+}
+
+.records-toast-error {
+    border: 1px solid var(--line-danger);
+    background: var(--surface-danger);
+    color: var(--danger);
+}
+
+@keyframes recordsToastFadeOut {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    12% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    78% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(6px);
+        visibility: hidden;
+    }
+}
+
+.records-control-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 12px 13px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-md);
+}
+
+.records-top-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.records-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.2;
+    font-weight: 950;
+}
+
+.records-total-text {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.records-search-box {
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0 12px;
+    margin-bottom: 9px;
+    background: var(--surface-muted);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition:
+        border-color var(--ease),
+        box-shadow var(--ease),
+        background var(--ease);
+}
+
+.records-search-box i {
+    color: var(--muted);
+    font-size: 16px;
+}
+
+.records-search-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.records-search-box input::placeholder {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.records-option-line {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: center;
+    gap: 2px;
+    margin-top: 7px;
+}
+
+.records-option-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.records-chip-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 1px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.records-chip-group::-webkit-scrollbar {
+    display: none;
+}
+
+.records-filter-chip-group {
+    overflow: visible;
+}
+
+.record-filter-chip,
+.record-sort-chip,
+.record-relation-toggle,
+.record-relation-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 10px;
+    background: #fff;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+    transition:
+        background var(--ease),
+        border-color var(--ease),
+        color var(--ease),
+        box-shadow var(--ease),
+        transform var(--ease),
+        opacity var(--ease);
+}
+
+.record-filter-chip:active,
+.record-sort-chip:active,
+.record-relation-toggle:active,
+.record-relation-chip:active {
+    transform: scale(0.98);
+}
+
+.record-filter-chip,
+.record-relation-toggle {
+    padding-inline: 8px;
+}
+
+.record-relation-dropdown {
+    position: relative;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: 0;
+    max-width: min(190px, calc(100vw - 28px));
+}
+
+.record-relation-toggle {
+    width: auto;
+    max-width: none;
+}
+
+.record-relation-dropdown.is-open .record-relation-toggle {
+    width: 100%;
+}
+
+.record-relation-toggle-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.record-relation-toggle-arrow {
+    flex: 0 0 auto;
+    font-size: 10px;
+    line-height: 1;
+}
+
+.sort-direction-mark {
+    font-size: 11px;
+    line-height: 1;
+}
+
+.sort-direction-mark:empty {
+    display: none;
+}
+
+.record-filter-chip.active,
+.record-sort-chip.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+.record-relation-toggle.active,
+.record-relation-chip.active {
+    border-color: var(--line-warning);
+    background: var(--surface-warning-soft);
+    color: var(--text-warning);
+}
+
+.record-relation-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    max-height: min(360px, calc(100vh - 220px));
+    overflow-y: auto;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+    -webkit-overflow-scrolling: touch;
+}
+
+.record-relation-panel[hidden] {
+    display: none;
+}
+
+.record-relation-chip {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0;
+    border-color: transparent;
+    border-radius: 10px;
+    padding: 9px 10px;
+    background: transparent;
+    overflow: hidden;
+    text-align: left;
+}
+
+.record-relation-chip-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.record-relation-chip:not(.active):hover {
+    background: var(--surface-muted);
+}
+
+.record-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.record-card {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 9px 12px 8px;
+    background: #fff;
+    box-shadow: var(--shadow-md);
+    overflow: visible;
+    transition:
+        border-color var(--ease),
+        box-shadow var(--ease),
+        opacity var(--ease);
+}
+
+.record-card::before {
+    content: none;
+    display: none;
+}
+
+.record-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+}
+
+.record-person {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.record-envelope {
+    flex: 0 0 auto;
+    border-radius: 999px;
+    padding: 3px 7px;
+    background: var(--surface-primary-soft);
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 950;
+}
+
+.groom-record .record-envelope {
+    background: var(--surface-groom-soft);
+    color: var(--text-groom);
+}
+
+.record-name {
+    min-width: 0;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 950;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.record-right {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(82px, auto) 30px;
+    align-items: center;
+    gap: 4px;
+}
+
+.record-amount {
+    justify-self: end;
+    color: var(--text);
+    text-align: right;
+    font-size: 16px;
+    font-weight: 950;
+    white-space: nowrap;
+}
+
+.record-sub-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 22px;
+    padding-right: 34px;
+}
+
+.record-meta {
+    min-width: 0;
+    margin-top: 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.record-meta span {
+    min-width: 0;
+}
+
+.record-meta span:not(:last-child)::after {
+    content: "·";
+    margin-left: 4px;
+    color: #c9b8ae;
+}
+
+.record-side-text {
+    font-weight: 950;
+}
+
+.record-side-text.bride-text,
+.bride-record .record-side-text {
+    color: var(--primary-dark);
+}
+
+.record-side-text.groom-text,
+.groom-record .record-side-text {
+    color: var(--text-groom);
+}
+
+.record-ticket {
+    flex: 0 0 auto;
+    justify-self: end;
+    border: 1px solid var(--line-ticket);
+    border-radius: 999px;
+    padding: 4px 8px;
+    background: var(--surface-ticket-soft);
+    color: var(--text-ticket);
+    font-size: 12px;
+    font-weight: 950;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.record-ticket i {
+    font-size: 12px;
+}
+
+.record-menu {
+    position: relative;
+}
+
+.record-menu summary {
+    list-style: none;
+}
+
+.record-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.record-menu-button {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+        background var(--ease),
+        color var(--ease);
+}
+
+.record-menu-button:hover {
+    background: var(--surface-primary-soft);
+    color: var(--primary-dark);
+}
+
+.record-menu-panel {
+    position: absolute;
+    top: 32px;
+    right: 0;
+    z-index: 30;
+    min-width: 112px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    background: #fff;
+    box-shadow: var(--shadow-lg);
+}
+
+.record-menu-item {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 10px;
+    background: transparent;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 850;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition:
+        background var(--ease),
+        color var(--ease);
+}
+
+.record-menu-item:hover {
+    background: var(--surface-primary-soft);
+}
+
+.record-menu-item.danger {
+    color: var(--danger);
+}
+
+.record-empty-message {
+    margin: 12px 0 0;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-lg);
+    padding: 18px 12px;
+    background: var(--surface-empty);
+    box-shadow: var(--shadow-sm);
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 750;
+}

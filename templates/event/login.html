@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ event.event_name }} 입력 로그인{% endblock %}
+{% block extra_head %}
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/event_mobile.css') }}">
+{% endblock %}
+{% block body_class %}login-body{% endblock %}
+{% block app_header %}{% endblock %}
+{% block global_flashes %}{% endblock %}
+{% block content %}
+<section class="login-page">
+    <div class="login-card">
+        <div class="login-brand">
+            <img
+                src="{{ url_for('static', filename='images/diamond-ring.png') }}"
+                alt=""
+                class="login-title-icon"
+            >
+            <h1>{{ event.event_name }}</h1>
+        </div>
+        <p class="login-description">입력 PIN과 입력자 이름을 입력하세요.</p>
+
+        <form method="post" class="login-form">
+            <label class="login-label" for="inputterName">입력자 이름</label>
+            <input id="inputterName" class="login-input login-name-input" name="inputter_name" autocomplete="name" required>
+
+            <label class="login-label" for="inputPin">입력 PIN</label>
+            <input id="inputPin" class="login-input" name="input_pin" type="password" inputmode="numeric" required>
+
+            <button class="login-submit-button" type="submit">입장</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

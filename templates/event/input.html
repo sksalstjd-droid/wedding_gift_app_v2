@@ -1,0 +1,550 @@
+{% extends "event/layout.html" %}
+
+{% block title %}{{ event.event_name }} 입력{% endblock %}
+
+{% block event_content %}
+<section class="input-page">
+    <div class="page-title-box compact-title">
+        <h2>축의금 입력</h2>
+    </div>
+
+    <form method="POST" class="gift-form" id="giftInputForm" autocomplete="off">
+        <input type="hidden" id="envelopeNoInput" name="envelope_no" value="{{ next_no }}">
+
+        <details class="admin-reset-details">
+            <summary>
+                <span>
+                    <i class="bi bi-exclamation-triangle"></i>
+                    전체 초기화
+                </span>
+                <i class="bi bi-chevron-down"></i>
+            </summary>
+            <div class="admin-reset-body">
+                <p>현재 이벤트의 입력 내역과 추가한 관계를 초기화합니다.</p>
+                <button type="button" class="danger-reset-button" id="openResetModal">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    전체 데이터 초기화
+                </button>
+            </div>
+        </details>
+
+        <div class="form-card compact-side-card">
+            <div class="side-row">
+                <div class="side-row-label">구분</div>
+                <div class="side-row-buttons">
+                    <input
+                        type="radio"
+                        id="side_a"
+                        name="side"
+                        value="a"
+                        data-default-envelope-no="1"
+                        data-side-label="{{ event.side_a_label }}"
+                        {% if next_side == "a" %}checked{% endif %}
+                    >
+                    <label for="side_a" class="side-button">
+                        <i class="bi bi-heart-fill"></i>
+                        {{ event.side_a_label }}
+                    </label>
+
+                    <input
+                        type="radio"
+                        id="side_b"
+                        name="side"
+                        value="b"
+                        data-default-envelope-no="1"
+                        data-side-label="{{ event.side_b_label }}"
+                        {% if next_side == "b" %}checked{% endif %}
+                    >
+                    <label for="side_b" class="side-button">
+                        <i class="bi bi-heart"></i>
+                        {{ event.side_b_label }}
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card compact-input-card" id="quick-input-card">
+            <div class="compact-line name-line">
+                <div class="compact-label">
+                    이름
+                    <span class="required-mark">*</span>
+                </div>
+                <div class="name-input-wrap">
+                    <button
+                        type="button"
+                        class="envelope-prefix {{ 'groom-prefix' if next_side == 'b' else 'bride-prefix' }}"
+                        id="envelopePrefix"
+                        aria-label="봉투번호 수정"
+                    >#{{ next_no }}</button>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="name-input-inner"
+                        placeholder="이름 입력"
+                        required
+                        enterkeyhint="next"
+                    >
+                </div>
+            </div>
+
+            <div class="compact-money-block">
+                <div class="compact-line">
+                    <div class="compact-label">
+                        금액
+                        <span class="required-mark">*</span>
+                    </div>
+                    <div class="compact-amount-row">
+                        <input
+                            type="number"
+                            id="amount_man"
+                            name="amount_man"
+                            class="form-input compact-amount-input"
+                            min="1"
+                            inputmode="numeric"
+                            enterkeyhint="done"
+                            required
+                        >
+                        <span class="amount-unit">만원</span>
+                    </div>
+                </div>
+                <div class="compact-amount-buttons">
+                    <button type="button" class="quick-amount-btn" data-amount="5">5</button>
+                    <button type="button" class="quick-amount-btn" data-amount="10">10</button>
+                    <button type="button" class="quick-amount-btn" data-amount="20">20</button>
+                    <button type="button" class="quick-amount-btn" data-amount="50">50</button>
+                </div>
+            </div>
+
+            <div class="compact-line">
+                <div class="compact-label">
+                    식권
+                    <span class="required-mark">*</span>
+                </div>
+                <div class="compact-ticket-control">
+                    <button type="button" class="ticket-btn" id="ticket_minus">
+                        <i class="bi bi-dash-lg"></i>
+                    </button>
+                    <input
+                        type="number"
+                        id="meal_ticket_count"
+                        name="meal_ticket_count"
+                        class="ticket-input"
+                        min="0"
+                        inputmode="numeric"
+                        value="1"
+                        required
+                        readonly
+                    >
+                    <button type="button" class="ticket-btn" id="ticket_plus">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="compact-relation-block">
+                <div class="compact-label relation-title">관계</div>
+                <div class="relation-buttons compact-relation-buttons">
+                    {% for relation in relation_options[:6] %}
+                        <input type="radio" id="relation_{{ loop.index }}" name="relation_preset" value="{{ relation }}">
+                        <label for="relation_{{ loop.index }}" class="relation-button">{{ relation }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <details class="extra-info-details">
+            <summary>
+                <span>
+                    <i class="bi bi-pencil"></i>
+                    관계 직접입력 / 메모
+                </span>
+                <i class="bi bi-chevron-down"></i>
+            </summary>
+            <div class="extra-info-body">
+                <div class="form-group">
+                    <label for="relation_custom" class="form-label">관계 직접 입력</label>
+                    <input
+                        type="text"
+                        id="relation_custom"
+                        name="relation_custom"
+                        class="form-input"
+                        placeholder="예: 대학 동기, 어머니 지인"
+                        tabindex="-1"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="memo" class="form-label">메모</label>
+                    <textarea
+                        id="memo"
+                        name="memo"
+                        class="form-textarea"
+                        placeholder="필요한 메모 입력"
+                        rows="3"
+                        tabindex="-1"
+                    ></textarea>
+                </div>
+            </div>
+        </details>
+
+        <div class="fixed-submit-area">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="toast-area">
+                        {% for category, message in messages %}
+                            <div class="toast-message toast-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            <button type="submit" class="primary-submit-button">
+                <i class="bi bi-check-circle-fill"></i>
+                축의금 저장
+            </button>
+        </div>
+    </form>
+
+    <section class="recent-section">
+        <h3 class="small-section-title">최근 입력</h3>
+        {% if recent_gifts %}
+            <div class="recent-list record-list">
+                {% for gift in recent_gifts %}
+                    <article class="record-card recent-card {{ 'groom-record' if gift.side == 'b' else 'bride-record' }}">
+                        <div class="record-main-row">
+                            <div class="record-person">
+                                <span class="record-envelope">#{{ gift.envelope_no }}</span>
+                                <span class="record-name">{{ gift.name }}</span>
+                            </div>
+                            <div class="record-right">
+                                <span class="record-amount">{{ gift.amount|money }}</span>
+                                <details class="record-menu">
+                                    <summary class="record-menu-button" aria-label="최근 입력 메뉴">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </summary>
+                                    <div class="record-menu-panel">
+                                        <a
+                                            href="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id, return_url=request.path) }}"
+                                            class="record-menu-item"
+                                        >
+                                            <i class="bi bi-pencil"></i>
+                                            수정
+                                        </a>
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('event.delete_gift', event_code=event.event_code, gift_id=gift.id) }}"
+                                            data-app-confirm
+                                            data-confirm-title="이 내역을 삭제할까요?"
+                                            data-confirm-message="삭제한 내역은 목록, 통계에서 제외됩니다."
+                                            data-confirm-text="삭제"
+                                            data-cancel-text="취소"
+                                            data-confirm-danger="1"
+                                        >
+                                            <input type="hidden" name="return_url" value="{{ request.path }}">
+                                            <button type="submit" class="record-menu-item danger">
+                                                <i class="bi bi-trash"></i>
+                                                삭제
+                                            </button>
+                                        </form>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                        <div class="record-sub-row">
+                            <div class="record-meta">
+                                <span class="record-side-text {{ 'groom-text' if gift.side == 'b' else 'bride-text' }}">
+                                    {{ event.side_label(gift.side) }}
+                                </span>
+                                <span>{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '미분류' }}</span>
+                            </div>
+                            <div class="record-ticket">
+                                <i class="bi bi-ticket-perforated"></i>
+                                식권 {{ gift.meal_ticket_count }}장
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-box">아직 입력된 내역이 없습니다.</div>
+        {% endif %}
+    </section>
+</section>
+
+<div class="app-modal-backdrop" id="envelopeModal" hidden>
+    <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="envelopeModalTitle">
+        <div class="app-modal-header">
+            <div class="app-modal-icon" aria-hidden="true">#</div>
+            <h3 class="app-modal-title" id="envelopeModalTitle">봉투번호 입력</h3>
+        </div>
+        <p class="app-modal-message">현재 선택한 구분의 봉투번호를 입력하세요.</p>
+        <label class="envelope-modal-input-wrap">
+            <span>#</span>
+            <input id="envelopeModalInput" inputmode="numeric" pattern="[0-9]*">
+        </label>
+        <p class="envelope-modal-error" id="envelopeModalError" hidden>1 이상의 숫자를 입력해 주세요.</p>
+        <div class="app-modal-actions is-confirm">
+            <button type="button" class="app-modal-button app-modal-cancel" id="envelopeModalCancel">취소</button>
+            <button type="button" class="app-modal-button app-modal-confirm" id="envelopeModalApply">적용</button>
+        </div>
+    </div>
+</div>
+
+<form method="POST" action="{{ url_for('event.reset_event_data', event_code=event.event_code) }}" id="resetEventForm">
+    <input type="hidden" name="input_pin" id="resetPinHidden">
+</form>
+
+<div class="app-modal-backdrop" id="resetModal" hidden>
+    <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+        <div class="app-modal-header">
+            <div class="app-modal-icon danger" aria-hidden="true">!</div>
+            <h3 class="app-modal-title" id="resetModalTitle">전체 데이터를 초기화할까요?</h3>
+        </div>
+        <p class="app-modal-message">현재 이벤트의 축의금 내역과 추가한 관계가 초기화됩니다.</p>
+        <label class="reset-modal-input-wrap">
+            <span>PIN</span>
+            <input id="resetPinInput" type="password" inputmode="numeric" autocomplete="off">
+        </label>
+        <p class="reset-pin-error" id="resetPinError" hidden>입력 PIN을 입력해 주세요.</p>
+        <div class="app-modal-actions is-confirm">
+            <button type="button" class="app-modal-button app-modal-cancel" id="resetModalCancel">취소</button>
+            <button type="button" class="app-modal-button app-modal-confirm danger" id="resetModalApply">초기화</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const eventCode = {{ event.event_code|tojson }};
+    const form = document.getElementById("giftInputForm");
+    const quickInputCard = document.getElementById("quick-input-card");
+    const nameInput = document.getElementById("name");
+    const amountInput = document.getElementById("amount_man");
+    const quickAmountButtons = document.querySelectorAll(".quick-amount-btn");
+    const ticketInput = document.getElementById("meal_ticket_count");
+    const ticketMinus = document.getElementById("ticket_minus");
+    const ticketPlus = document.getElementById("ticket_plus");
+    const relationCustomInput = document.getElementById("relation_custom");
+    const relationRadioButtons = document.querySelectorAll("input[name='relation_preset']");
+    const envelopeNoInput = document.getElementById("envelopeNoInput");
+    const envelopePrefix = document.getElementById("envelopePrefix");
+    const envelopeModal = document.getElementById("envelopeModal");
+    const envelopeModalInput = document.getElementById("envelopeModalInput");
+    const envelopeModalError = document.getElementById("envelopeModalError");
+    const envelopeModalCancel = document.getElementById("envelopeModalCancel");
+    const envelopeModalApply = document.getElementById("envelopeModalApply");
+    const resetModal = document.getElementById("resetModal");
+    const resetPinInput = document.getElementById("resetPinInput");
+    const resetPinHidden = document.getElementById("resetPinHidden");
+    const resetPinError = document.getElementById("resetPinError");
+    const resetEventForm = document.getElementById("resetEventForm");
+
+    function selectedSide() {
+        return document.querySelector("input[name='side']:checked")?.value || "a";
+    }
+
+    function envelopeStorageKey(side) {
+        return `wga:lastEnvelope:${eventCode}:${side}`;
+    }
+
+    function setEnvelopeNo(value) {
+        const nextValue = String(value || "1");
+        envelopeNoInput.value = nextValue;
+        envelopePrefix.textContent = `#${nextValue}`;
+    }
+
+    function suggestedEnvelopeNo(side) {
+        const fromStorage = localStorage.getItem(envelopeStorageKey(side));
+        if (fromStorage && Number(fromStorage) > 0) {
+            return String(Number(fromStorage) + 1);
+        }
+        return "1";
+    }
+
+    function scrollQuickInputIntoView() {
+        setTimeout(() => {
+            quickInputCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 250);
+    }
+
+    if (new URLSearchParams(location.search).get("reset") === "1") {
+        localStorage.removeItem(envelopeStorageKey("a"));
+        localStorage.removeItem(envelopeStorageKey("b"));
+        setEnvelopeNo("1");
+        window.history.replaceState(null, "", location.pathname);
+    } else if (!new URLSearchParams(location.search).has("next_no")) {
+        setEnvelopeNo(suggestedEnvelopeNo(selectedSide()));
+    }
+
+    nameInput.addEventListener("focus", scrollQuickInputIntoView);
+    amountInput.addEventListener("focus", scrollQuickInputIntoView);
+    nameInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            amountInput.focus();
+        }
+    });
+    amountInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            amountInput.blur();
+            form.requestSubmit();
+        }
+    });
+
+    quickAmountButtons.forEach((button) => {
+        button.addEventListener("mousedown", (event) => event.preventDefault());
+        button.addEventListener("touchstart", function (event) {
+            event.preventDefault();
+            amountInput.value = button.dataset.amount;
+            amountInput.focus();
+        }, { passive: false });
+        button.addEventListener("click", () => {
+            amountInput.value = button.dataset.amount;
+            amountInput.focus();
+        });
+    });
+
+    function changeTicket(delta) {
+        const currentValue = parseInt(ticketInput.value || "0", 10);
+        ticketInput.value = Math.max(0, currentValue + delta);
+    }
+
+    function bindNoBlurButton(button, handler) {
+        button.addEventListener("mousedown", function (event) {
+            event.preventDefault();
+            handler();
+        });
+        button.addEventListener("touchstart", function (event) {
+            event.preventDefault();
+            handler();
+        }, { passive: false });
+    }
+
+    bindNoBlurButton(ticketMinus, () => changeTicket(-1));
+    bindNoBlurButton(ticketPlus, () => changeTicket(1));
+    ticketInput.addEventListener("focus", () => ticketInput.blur());
+
+    relationCustomInput.addEventListener("input", () => {
+        if (relationCustomInput.value.trim() !== "") {
+            relationRadioButtons.forEach((radio) => { radio.checked = false; });
+        }
+    });
+
+    document.querySelectorAll(".relation-button").forEach((label) => {
+        function toggleRelationSelection(event) {
+            event.preventDefault();
+            const radio = document.getElementById(label.getAttribute("for"));
+            if (!radio) return;
+            const wasChecked = radio.checked;
+            relationRadioButtons.forEach((otherRadio) => { otherRadio.checked = false; });
+            radio.checked = !wasChecked;
+        }
+        label.addEventListener("touchstart", toggleRelationSelection, { passive: false });
+        label.addEventListener("mousedown", toggleRelationSelection);
+        label.addEventListener("click", (event) => event.preventDefault());
+    });
+
+    document.querySelectorAll('input[name="side"]').forEach((sideRadio) => {
+        sideRadio.addEventListener("change", function () {
+            setEnvelopeNo(suggestedEnvelopeNo(sideRadio.value));
+            envelopePrefix.classList.toggle("groom-prefix", sideRadio.value === "b");
+            envelopePrefix.classList.toggle("bride-prefix", sideRadio.value !== "b");
+        });
+    });
+
+    function openEnvelopeModal() {
+        envelopeModalInput.value = envelopeNoInput.value || "1";
+        envelopeModalError.hidden = true;
+        envelopeModal.hidden = false;
+        setTimeout(() => {
+            envelopeModalInput.focus();
+            envelopeModalInput.select();
+        }, 30);
+    }
+
+    function closeEnvelopeModal({ focusName = true } = {}) {
+        envelopeModal.hidden = true;
+        if (focusName) nameInput.focus();
+    }
+
+    function applyEnvelopeModal() {
+        const nextNo = Number(envelopeModalInput.value.trim());
+        if (!Number.isInteger(nextNo) || nextNo <= 0) {
+            envelopeModalError.hidden = false;
+            envelopeModalInput.focus();
+            envelopeModalInput.select();
+            return;
+        }
+        setEnvelopeNo(String(nextNo));
+        closeEnvelopeModal();
+    }
+
+    envelopePrefix.addEventListener("click", openEnvelopeModal);
+    envelopeModalCancel.addEventListener("click", () => closeEnvelopeModal({ focusName: false }));
+    envelopeModalApply.addEventListener("click", applyEnvelopeModal);
+    envelopeModal.addEventListener("click", (event) => {
+        if (event.target === envelopeModal) closeEnvelopeModal({ focusName: false });
+    });
+    envelopeModalInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            applyEnvelopeModal();
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            closeEnvelopeModal({ focusName: false });
+        }
+    });
+
+    document.getElementById("openResetModal").addEventListener("click", () => {
+        resetPinInput.value = "";
+        resetPinError.hidden = true;
+        resetModal.hidden = false;
+        setTimeout(() => resetPinInput.focus(), 30);
+    });
+    document.getElementById("resetModalCancel").addEventListener("click", () => {
+        resetModal.hidden = true;
+    });
+    document.getElementById("resetModalApply").addEventListener("click", () => {
+        const pin = resetPinInput.value.trim();
+        if (!pin) {
+            resetPinError.hidden = false;
+            resetPinInput.focus();
+            return;
+        }
+        resetPinHidden.value = pin;
+        resetEventForm.requestSubmit();
+    });
+    resetModal.addEventListener("click", (event) => {
+        if (event.target === resetModal) resetModal.hidden = true;
+    });
+    resetPinInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            document.getElementById("resetModalApply").click();
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            resetModal.hidden = true;
+        }
+    });
+
+    document.querySelectorAll(".record-menu").forEach((menu) => {
+        menu.addEventListener("toggle", function () {
+            if (!menu.open) return;
+            document.querySelectorAll(".record-menu").forEach((otherMenu) => {
+                if (otherMenu !== menu) otherMenu.open = false;
+            });
+        });
+    });
+    document.addEventListener("click", function (event) {
+        if (event.target.closest(".record-menu")) return;
+        document.querySelectorAll(".record-menu").forEach((menu) => { menu.open = false; });
+    });
+
+    form.addEventListener("submit", () => {
+        localStorage.setItem(envelopeStorageKey(selectedSide()), envelopeNoInput.value || "0");
+    });
+})();
+</script>
+{% endblock %}

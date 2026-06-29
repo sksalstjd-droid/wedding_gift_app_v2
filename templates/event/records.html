@@ -1,0 +1,386 @@
+{% extends "event/layout.html" %}
+{% block title %}{{ event.event_name }} 내역{% endblock %}
+{% block event_content %}
+<section class="records-page">
+    <div class="records-control-card">
+        <div class="records-top-line">
+            <h1 class="records-title">전체 내역</h1>
+            <span class="records-total-text">총 {{ gifts|length }}건</span>
+        </div>
+
+        <div class="records-search-box">
+            <span aria-hidden="true">⌕</span>
+            <input
+                type="search"
+                id="recordSearchInput"
+                placeholder="봉투번호, 이름, 관계, 메모 검색"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="records-option-line">
+            <span class="records-option-label">필터</span>
+            <div class="records-chip-group records-filter-chip-group">
+                <button type="button" class="record-filter-chip active" data-side-filter="all">전체</button>
+                <button type="button" class="record-filter-chip" data-side-filter="a">{{ event.side_a_label }}</button>
+                <button type="button" class="record-filter-chip" data-side-filter="b">{{ event.side_b_label }}</button>
+
+                <div class="record-relation-dropdown" id="relationFilterDropdown">
+                    <button type="button" class="record-relation-toggle" id="relationFilterToggle" aria-expanded="false" aria-controls="relationFilterPanel">
+                        <span class="record-relation-toggle-text" id="relationFilterLabel">관계: 전체</span>
+                        <span class="record-relation-toggle-arrow" aria-hidden="true">▾</span>
+                    </button>
+                    <div class="record-relation-panel" id="relationFilterPanel" hidden>
+                        {% for option in relation_filter_options %}
+                            <button
+                                type="button"
+                                class="record-relation-chip {% if option.kind == 'unclassified' %}unclassified-option{% endif %}"
+                                data-relation-filter="{{ option.value }}"
+                                data-relation-label="{{ option.label }}"
+                                aria-pressed="false"
+                            >
+                                <span class="record-relation-chip-label">{{ option.label }}</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="records-option-line">
+            <span class="records-option-label">정렬</span>
+            <div class="records-chip-group">
+                <button type="button" class="record-sort-chip active" data-sort-type="envelope"><span>봉투순</span><span class="sort-direction-mark"></span></button>
+                <button type="button" class="record-sort-chip" data-sort-type="amount"><span>금액순</span><span class="sort-direction-mark"></span></button>
+                <button type="button" class="record-sort-chip" data-sort-type="name"><span>이름순</span><span class="sort-direction-mark"></span></button>
+                <button type="button" class="record-sort-chip" data-sort-type="ticket"><span>식권순</span><span class="sort-direction-mark"></span></button>
+            </div>
+        </div>
+    </div>
+
+    {% if gifts %}
+        <div class="record-list" id="recordList">
+            {% for gift in gifts %}
+                <article
+                    class="record-card {{ 'groom-record' if gift.side == 'b' else 'bride-record' }}"
+                    data-search-text="#{{ gift.envelope_no }} {{ gift.name }} {{ event.side_label(gift.side) }} {{ gift.relation or '' }} {{ gift.memo or '' }}"
+                    data-name="{{ gift.name }}"
+                    data-side="{{ gift.side }}"
+                    data-envelope="{{ gift.envelope_no }}"
+                    data-amount="{{ gift.amount }}"
+                    data-relation="{{ (gift.relation or '')|trim }}"
+                    data-ticket="{{ gift.meal_ticket_count }}"
+                >
+                    <div class="record-main-row">
+                        <div class="record-person">
+                            <span class="record-envelope">#{{ gift.envelope_no }}</span>
+                            <span class="record-name">{{ gift.name }}</span>
+                        </div>
+                        <div class="record-right">
+                            <span class="record-amount">{{ gift.amount|money }}</span>
+                            <details class="record-menu">
+                                <summary class="record-menu-button" aria-label="내역 메뉴">⋮</summary>
+                                <div class="record-menu-panel">
+                                    <a
+                                        href="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
+                                        class="record-menu-item"
+                                        data-edit-link
+                                        data-base-edit-url="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
+                                    >수정</a>
+                                    <form
+                                        method="post"
+                                        action="{{ url_for('event.delete_gift', event_code=event.event_code, gift_id=gift.id) }}"
+                                        data-delete-form
+                                        data-app-confirm
+                                        data-confirm-title="이 내역을 삭제할까요?"
+                                        data-confirm-message="삭제한 내역은 목록, 통계에서 제외됩니다."
+                                        data-confirm-text="삭제"
+                                        data-cancel-text="취소"
+                                        data-confirm-danger="1"
+                                    >
+                                        <input type="hidden" name="return_url" value="{{ url_for('event.records', event_code=event.event_code) }}" data-return-url-input>
+                                        <button type="submit" class="record-menu-item danger">삭제</button>
+                                    </form>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                    <div class="record-sub-row">
+                        <div class="record-meta">
+                            <span class="record-side-text {{ 'groom-text' if gift.side == 'b' else 'bride-text' }}">{{ event.side_label(gift.side) }}</span>
+                            <span>{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '미분류' }}</span>
+                            {% if gift.memo %}<span>메모 있음</span>{% endif %}
+                        </div>
+                        <div class="record-ticket">식권 {{ gift.meal_ticket_count }}장</div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+        <p class="record-empty-message" id="recordSearchEmpty" style="display: none;">검색 결과가 없습니다.</p>
+    {% else %}
+        <div class="empty-state-card">
+            <p>아직 입력된 축의금 내역이 없습니다.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const recordSearchInput = document.getElementById("recordSearchInput");
+    const recordList = document.getElementById("recordList");
+    const recordCards = Array.from(document.querySelectorAll(".record-card"));
+    const recordSearchEmpty = document.getElementById("recordSearchEmpty");
+    const sideFilterButtons = document.querySelectorAll("[data-side-filter]");
+    const sortButtons = document.querySelectorAll("[data-sort-type]");
+    const relationFilterDropdown = document.getElementById("relationFilterDropdown");
+    const relationFilterToggle = document.getElementById("relationFilterToggle");
+    const relationFilterPanel = document.getElementById("relationFilterPanel");
+    const relationFilterLabel = document.getElementById("relationFilterLabel");
+    const relationFilterButtons = document.querySelectorAll("[data-relation-filter]");
+    const eventCode = {{ event.event_code|tojson }};
+    const listStateKey = `wga:recordsState:${eventCode}`;
+
+    let currentSideFilter = "all";
+    let currentRelationFilter = "all";
+    let currentSortType = "envelope";
+    let currentSortDirection = "asc";
+    const defaultSortDirections = { envelope: "asc", amount: "desc", name: "asc", ticket: "desc" };
+    const relationAll = "all";
+    const relationUnclassified = "__unclassified__";
+
+    function getSideOrder(side) {
+        return side === "a" ? 1 : (side === "b" ? 2 : 9);
+    }
+    function relationValues() {
+        return new Set(Array.from(relationFilterButtons).map((button) => button.dataset.relationFilter));
+    }
+    function getChosung(text) {
+        const initials = [
+            "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ",
+            "ㅅ", "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
+        ];
+        return Array.from(text || "").map((char) => {
+            const code = char.charCodeAt(0) - 44032;
+            if (code < 0 || code > 11171) return char;
+            return initials[Math.floor(code / 588)] || char;
+        }).join("");
+    }
+    function matchesRelationFilter(relation) {
+        const normalized = (relation || "").trim();
+        if (currentRelationFilter === relationAll) return true;
+        if (currentRelationFilter === relationUnclassified) return normalized === "";
+        return normalized === currentRelationFilter;
+    }
+    function statePath() {
+        const params = new URLSearchParams();
+        const keyword = recordSearchInput ? recordSearchInput.value.trim() : "";
+        if (keyword) params.set("q", keyword);
+        if (currentSideFilter !== "all") params.set("side", currentSideFilter);
+        if (currentRelationFilter !== relationAll) params.set("relation", currentRelationFilter);
+        if (currentSortType !== "envelope") params.set("sort", currentSortType);
+        if (currentSortDirection !== defaultSortDirections[currentSortType]) params.set("direction", currentSortDirection);
+        const query = params.toString();
+        return query ? `${window.location.pathname}?${query}` : window.location.pathname;
+    }
+    function updateReturnUrls() {
+        const returnUrl = statePath();
+        document.querySelectorAll("[data-edit-link]").forEach((link) => {
+            const editUrl = new URL(link.dataset.baseEditUrl, window.location.origin);
+            editUrl.searchParams.set("return_url", returnUrl);
+            link.href = `${editUrl.pathname}${editUrl.search}`;
+        });
+        document.querySelectorAll("[data-return-url-input]").forEach((input) => {
+            input.value = returnUrl;
+        });
+    }
+    function syncUrl() {
+        const path = statePath();
+        window.history.replaceState(null, "", path);
+        updateReturnUrls();
+    }
+    function saveListState() {
+        try {
+            sessionStorage.setItem(listStateKey, JSON.stringify({
+                path: statePath(),
+                scrollY: window.scrollY || 0
+            }));
+        } catch (error) {
+            // Ignore storage failures; URL state still preserves filters.
+        }
+    }
+    function restoreListScrollOnce() {
+        try {
+            const raw = sessionStorage.getItem(listStateKey);
+            if (!raw) return;
+            const saved = JSON.parse(raw);
+            sessionStorage.removeItem(listStateKey);
+            if (!saved || saved.path !== statePath()) return;
+            requestAnimationFrame(() => window.scrollTo(0, Number(saved.scrollY) || 0));
+        } catch (error) {
+            sessionStorage.removeItem(listStateKey);
+        }
+    }
+    function restoreState() {
+        const params = new URLSearchParams(window.location.search);
+        const side = params.get("side") || "all";
+        const relation = params.get("relation") || relationAll;
+        const sort = params.get("sort") || "envelope";
+        const direction = params.get("direction") || defaultSortDirections[sort] || "asc";
+        currentSideFilter = ["all", "a", "b"].includes(side) ? side : "all";
+        currentRelationFilter = relationValues().has(relation) ? relation : relationAll;
+        currentSortType = Object.prototype.hasOwnProperty.call(defaultSortDirections, sort) ? sort : "envelope";
+        currentSortDirection = ["asc", "desc"].includes(direction) ? direction : defaultSortDirections[currentSortType];
+        if (recordSearchInput) recordSearchInput.value = params.get("q") || "";
+    }
+    function updateControls() {
+        sideFilterButtons.forEach((button) => button.classList.toggle("active", button.dataset.sideFilter === currentSideFilter));
+        sortButtons.forEach((button) => {
+            const active = button.dataset.sortType === currentSortType;
+            const mark = button.querySelector(".sort-direction-mark");
+            button.classList.toggle("active", active);
+            if (mark) mark.textContent = active ? (currentSortDirection === "desc" ? "↓" : "↑") : "";
+        });
+        const option = Array.from(relationFilterButtons).find((button) => button.dataset.relationFilter === currentRelationFilter);
+        const label = option ? option.dataset.relationLabel : "전체";
+        if (relationFilterLabel) relationFilterLabel.textContent = currentRelationFilter === relationAll ? "관계: 전체" : `관계: ${label}`;
+        if (relationFilterToggle) relationFilterToggle.classList.toggle("active", currentRelationFilter !== relationAll);
+        relationFilterButtons.forEach((button) => {
+            const active = button.dataset.relationFilter === currentRelationFilter;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+    }
+    function syncRelationDropdownWidth() {
+        if (!relationFilterDropdown || !relationFilterToggle || !relationFilterPanel) return;
+
+        const previousHidden = relationFilterPanel.hidden;
+        const previousWidth = relationFilterDropdown.style.width;
+        relationFilterDropdown.style.width = "";
+        relationFilterPanel.hidden = false;
+
+        const viewportPadding = 28;
+        const maxWidth = Math.min(190, window.innerWidth - viewportPadding);
+        const optionWidth = Array.from(relationFilterButtons).reduce((maxWidthValue, button) => {
+            const label = button.querySelector(".record-relation-chip-label");
+            const labelWidth = label ? label.scrollWidth : button.scrollWidth;
+            return Math.max(maxWidthValue, labelWidth + 56);
+        }, 0);
+        const targetWidth = Math.min(
+            maxWidth,
+            Math.max(relationFilterToggle.scrollWidth, optionWidth, 112)
+        );
+
+        relationFilterDropdown.style.width = `${targetWidth}px`;
+        relationFilterPanel.hidden = previousHidden;
+        if (!targetWidth && previousWidth) relationFilterDropdown.style.width = previousWidth;
+    }
+    function setRelationPanelOpen(open) {
+        if (!relationFilterPanel || !relationFilterToggle) return;
+        if (open) {
+            syncRelationDropdownWidth();
+            relationFilterDropdown?.classList.add("is-open");
+        } else if (relationFilterDropdown) {
+            relationFilterDropdown.style.width = "";
+            relationFilterDropdown.classList.remove("is-open");
+        }
+        relationFilterPanel.hidden = !open;
+        relationFilterToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function applyView() {
+        const keyword = recordSearchInput ? recordSearchInput.value.trim().toLowerCase() : "";
+        const visibleCards = [];
+        recordCards.forEach((card) => {
+            const searchText = (card.dataset.searchText || "").toLowerCase();
+            const nameInitials = getChosung(card.dataset.name || "").toLowerCase();
+            const matchesSearch = !keyword || searchText.includes(keyword) || nameInitials.includes(keyword);
+            const matchesSide = currentSideFilter === "all" || card.dataset.side === currentSideFilter;
+            const matchesRelation = matchesRelationFilter(card.dataset.relation);
+            const visible = matchesSearch && matchesSide && matchesRelation;
+            card.style.display = visible ? "" : "none";
+            if (visible) visibleCards.push(card);
+        });
+        visibleCards.sort((a, b) => {
+            const sideA = getSideOrder(a.dataset.side);
+            const sideB = getSideOrder(b.dataset.side);
+            const envelopeA = Number(a.dataset.envelope || "0");
+            const envelopeB = Number(b.dataset.envelope || "0");
+            const amountA = Number(a.dataset.amount || "0");
+            const amountB = Number(b.dataset.amount || "0");
+            const ticketA = Number(a.dataset.ticket || "0");
+            const ticketB = Number(b.dataset.ticket || "0");
+            const nameA = a.dataset.name || "";
+            const nameB = b.dataset.name || "";
+            let result = 0;
+            if (currentSortType === "amount") result = amountA - amountB || sideA - sideB || envelopeA - envelopeB;
+            else if (currentSortType === "name") result = nameA.localeCompare(nameB, "ko") || sideA - sideB || envelopeA - envelopeB;
+            else if (currentSortType === "ticket") result = ticketA - ticketB || sideA - sideB || envelopeA - envelopeB;
+            else result = sideA - sideB || envelopeA - envelopeB;
+            return currentSortDirection === "desc" ? result * -1 : result;
+        });
+        if (recordList) visibleCards.forEach((card) => recordList.appendChild(card));
+        if (recordSearchEmpty) recordSearchEmpty.style.display = visibleCards.length ? "none" : "block";
+    }
+
+    recordSearchInput?.addEventListener("input", () => { applyView(); syncUrl(); });
+    document.querySelectorAll("[data-edit-link]").forEach((link) => {
+        link.addEventListener("click", saveListState);
+    });
+    sideFilterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            currentSideFilter = button.dataset.sideFilter;
+            updateControls();
+            applyView();
+            syncUrl();
+        });
+    });
+    sortButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const selected = button.dataset.sortType;
+            if (currentSortType === selected) currentSortDirection = currentSortDirection === "asc" ? "desc" : "asc";
+            else {
+                currentSortType = selected;
+                currentSortDirection = defaultSortDirections[selected] || "asc";
+            }
+            updateControls();
+            applyView();
+            syncUrl();
+        });
+    });
+    relationFilterToggle?.addEventListener("click", () => setRelationPanelOpen(relationFilterPanel ? relationFilterPanel.hidden : true));
+    relationFilterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            currentRelationFilter = button.dataset.relationFilter || relationAll;
+            updateControls();
+            applyView();
+            syncUrl();
+            setRelationPanelOpen(false);
+        });
+    });
+    window.addEventListener("resize", () => {
+        if (relationFilterPanel && !relationFilterPanel.hidden) syncRelationDropdownWidth();
+    });
+    document.addEventListener("click", (event) => {
+        if (relationFilterPanel && !relationFilterPanel.hidden && !event.target.closest("#relationFilterDropdown")) {
+            setRelationPanelOpen(false);
+        }
+        if (event.target.closest(".record-menu")) return;
+        document.querySelectorAll(".record-menu").forEach((menu) => { menu.open = false; });
+    });
+    document.querySelectorAll(".record-menu").forEach((menu) => {
+        menu.addEventListener("toggle", () => {
+            if (!menu.open) return;
+            document.querySelectorAll(".record-menu").forEach((other) => {
+                if (other !== menu) other.open = false;
+            });
+        });
+    });
+
+    restoreState();
+    updateControls();
+    applyView();
+    syncUrl();
+    restoreListScrollOnce();
+})();
+</script>
+{% endblock %}

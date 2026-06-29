@@ -1,0 +1,329 @@
+{% extends "event/layout.html" %}
+
+{% block title %}{{ gift.name }} 수정{% endblock %}
+
+{% block event_content %}
+<section class="edit-page">
+    {% set flash_messages = get_flashed_messages(with_categories=true) %}
+
+    <div class="edit-header">
+        <a href="{{ return_url }}" class="edit-back-link">
+            <i class="bi bi-chevron-left"></i>
+            내역으로
+        </a>
+        <h2 class="edit-title">축의금 수정</h2>
+        <p class="edit-subtitle">#{{ gift.envelope_no }} {{ gift.name }}님의 입력 정보를 수정합니다.</p>
+    </div>
+
+    {% if flash_messages %}
+        {% set error_flash = namespace(has_message=false) %}
+        {% for category, message in flash_messages %}
+            {% if category != 'success' %}
+                {% set error_flash.has_message = true %}
+            {% endif %}
+        {% endfor %}
+        {% if error_flash.has_message %}
+            <div class="edit-flash-list">
+                {% for category, message in flash_messages %}
+                    {% if category != 'success' %}
+                        <div class="edit-flash-message {{ category }}">{{ message }}</div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id, return_url=return_url) }}" class="edit-form" autocomplete="off">
+        <input type="hidden" name="return_url" value="{{ return_url }}">
+        <div class="form-card edit-form-card">
+            <div class="edit-field">
+                <span>봉투번호</span>
+                <input type="number" name="envelope_no" value="{{ gift.envelope_no }}" min="1" required>
+            </div>
+
+            <div class="edit-field">
+                <span>이름</span>
+                <input type="text" name="name" value="{{ gift.name }}" required>
+            </div>
+
+            <div class="edit-field">
+                <span>구분</span>
+                <div class="edit-side-row">
+                    <input type="radio" id="edit_side_a" name="side" value="a" {% if gift.side == 'a' %}checked{% endif %}>
+                    <label for="edit_side_a">♥ {{ event.side_a_label }}</label>
+                    <input type="radio" id="edit_side_b" name="side" value="b" {% if gift.side == 'b' %}checked{% endif %}>
+                    <label for="edit_side_b">♡ {{ event.side_b_label }}</label>
+                </div>
+            </div>
+
+            <div class="edit-field">
+                <span>금액</span>
+                <div class="edit-money-row">
+                    <input type="number" name="amount" value="{{ gift.amount // 10000 }}" min="1" required>
+                    <strong>만원</strong>
+                </div>
+            </div>
+
+            <div class="edit-field">
+                <span>식권</span>
+                <div class="edit-ticket-control">
+                    <button type="button" class="edit-ticket-btn" id="editTicketMinus">−</button>
+                    <input type="number" id="editTicketInput" name="meal_ticket_count" value="{{ gift.meal_ticket_count }}" min="0" required readonly>
+                    <button type="button" class="edit-ticket-btn" id="editTicketPlus">+</button>
+                </div>
+            </div>
+
+            <div class="edit-field wide-field">
+                <span>관계</span>
+                <div class="edit-relation-grid" id="editRelationGrid">
+                    {% for option in default_relation_options %}
+                        <input type="radio" id="edit_relation_{{ loop.index }}" name="relation" class="edit-relation-radio" value="{{ option }}" {% if gift.relation == option %}checked{% endif %}>
+                        <label for="edit_relation_{{ loop.index }}">{{ option }}</label>
+                    {% endfor %}
+                    {% for category in custom_relation_categories %}
+                        <input type="radio" id="edit_relation_custom_{{ category.id }}" name="relation" class="edit-relation-radio" value="{{ category.name }}" {% if gift.relation == category.name %}checked{% endif %}>
+                        <label
+                            for="edit_relation_custom_{{ category.id }}"
+                            data-custom-relation="1"
+                            data-category-id="{{ category.id }}"
+                            data-check-url="{{ url_for('event.relationship_category_delete_status', event_code=event.event_code, category_id=category.id) }}"
+                            data-delete-url="{{ url_for('event.delete_relationship_category', event_code=event.event_code, category_id=category.id) }}"
+                        >{{ category.name }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="edit-field wide-field">
+                <span>관계 추가</span>
+                <div class="edit-relation-add-row">
+                    <input
+                        type="text"
+                        id="editRelationCustomInput"
+                        name="relation_custom"
+                        value="{% if gift.relation and gift.relation not in relation_options %}{{ gift.relation }}{% endif %}"
+                        placeholder="추가할 관계 입력   예) 동아리"
+                    >
+                    <button type="button" class="edit-relation-add-button" id="editRelationAddButton" aria-label="관계 추가">+</button>
+                </div>
+            </div>
+
+            <div class="edit-field wide-field">
+                <span>메모</span>
+                <textarea name="memo" rows="3" placeholder="메모 입력">{{ gift.memo or '' }}</textarea>
+            </div>
+
+            <div class="inputter-meta">
+                <span>입력: {{ gift.created_by_name or '-' }}{% if gift.created_at %} · {{ gift.created_at|dt }}{% endif %}</span>
+                <span>최근 수정: {{ gift.updated_by_name or '-' }}{% if gift.updated_at %} · {{ gift.updated_at|dt }}{% endif %}</span>
+            </div>
+        </div>
+
+        <div class="edit-submit-row">
+            {% if flash_messages %}
+                {% set success_flash = namespace(has_message=false) %}
+                {% for category, message in flash_messages %}
+                    {% if category == 'success' %}
+                        {% set success_flash.has_message = true %}
+                    {% endif %}
+                {% endfor %}
+                {% if success_flash.has_message %}
+                    <div class="edit-toast-area">
+                        {% for category, message in flash_messages %}
+                            {% if category == 'success' %}
+                                <div class="edit-toast-message edit-toast-success">{{ message }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endif %}
+            <a href="{{ return_url }}" class="edit-cancel-button">취소</a>
+            <button type="submit" class="edit-save-button">
+                <i class="bi bi-check-circle-fill"></i>
+                수정 저장
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const editRelationGrid = document.getElementById("editRelationGrid");
+    const editRelationCustomInput = document.getElementById("editRelationCustomInput");
+    const editRelationAddButton = document.getElementById("editRelationAddButton");
+    const relationLongPressDuration = 1200;
+    let relationLongPressTimer = null;
+
+    function getRelationRadios() {
+        return Array.from(document.querySelectorAll(".edit-relation-radio"));
+    }
+    function clearRelationRadios() {
+        getRelationRadios().forEach((radio) => { radio.checked = false; });
+    }
+    function clearRelationCustomInput() {
+        if (editRelationCustomInput) editRelationCustomInput.value = "";
+    }
+    function selectRelationRadio(radio) {
+        if (!radio) return;
+        radio.checked = true;
+        clearRelationCustomInput();
+    }
+    function createTemporaryRelationOption(relationName) {
+        const optionId = `edit_relation_temp_${Date.now()}`;
+        const radio = document.createElement("input");
+        const label = document.createElement("label");
+        radio.type = "radio";
+        radio.id = optionId;
+        radio.name = "relation";
+        radio.className = "edit-relation-radio";
+        radio.value = relationName;
+        radio.checked = true;
+        label.setAttribute("for", optionId);
+        label.dataset.customRelation = "1";
+        label.dataset.temporaryRelation = "1";
+        label.textContent = relationName;
+        editRelationGrid.appendChild(radio);
+        editRelationGrid.appendChild(label);
+        return radio;
+    }
+    function applyAddedRelation() {
+        if (!editRelationCustomInput) return;
+        const relationName = editRelationCustomInput.value.trim();
+        if (!relationName) {
+            editRelationCustomInput.focus();
+            return;
+        }
+        const existingRadio = getRelationRadios().find((radio) => radio.value === relationName);
+        if (existingRadio) {
+            selectRelationRadio(existingRadio);
+            return;
+        }
+        clearRelationRadios();
+        createTemporaryRelationOption(relationName);
+        clearRelationCustomInput();
+    }
+    function getRadioByLabel(label) {
+        const radioId = label.getAttribute("for");
+        return radioId ? document.getElementById(radioId) : null;
+    }
+    function removeRelationOption(label) {
+        const radio = getRadioByLabel(label);
+        if (radio) radio.remove();
+        label.remove();
+        clearRelationCustomInput();
+    }
+    async function deleteSavedRelation(label) {
+        const relationName = label.textContent.trim();
+        const checkUrl = label.dataset.checkUrl;
+        const deleteUrl = label.dataset.deleteUrl;
+        if (!checkUrl || !deleteUrl) return;
+        let statusResponse;
+        let statusResult;
+        try {
+            statusResponse = await fetch(checkUrl, { headers: { "Accept": "application/json" } });
+            statusResult = await statusResponse.json();
+        } catch (error) {
+            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 시도해 주세요.", confirmText: "확인" });
+            return;
+        }
+        if (!statusResponse.ok || !statusResult.success) {
+            const usageCount = Number(statusResult.usage_count || 0);
+            const message = usageCount > 0
+                ? `"${relationName}" 관계가 현재 ${usageCount}건의 내역에서 사용 중입니다.\n먼저 해당 내역의 관계를 변경한 뒤 삭제해 주세요.`
+                : (statusResult.message || "현재 이 관계를 삭제할 수 없습니다.");
+            await window.showAppAlert({ title: "아직 사용 중인 관계예요", message, confirmText: "확인" });
+            return;
+        }
+        const shouldDelete = await window.showAppConfirm({
+            title: "관계를 삭제할까요?",
+            message: `"${relationName}" 관계를 목록에서 삭제합니다.\n기존 내역의 관계값은 변경되지 않습니다.`,
+            confirmText: "삭제",
+            cancelText: "취소",
+            danger: true,
+        });
+        if (!shouldDelete) return;
+        let response;
+        let result;
+        try {
+            response = await fetch(deleteUrl, { method: "POST", headers: { "Accept": "application/json" } });
+            result = await response.json();
+        } catch (error) {
+            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 시도해 주세요.", confirmText: "확인" });
+            return;
+        }
+        if (!response.ok || !result.success) {
+            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: result.message || "현재 이 관계를 삭제할 수 없습니다.", confirmText: "확인" });
+            return;
+        }
+        removeRelationOption(label);
+    }
+    function handleRelationLongPress(label) {
+        label.dataset.longPressHandled = "1";
+        window.setTimeout(() => { label.dataset.longPressHandled = ""; }, 700);
+        if (label.dataset.temporaryRelation === "1") {
+            removeRelationOption(label);
+            return;
+        }
+        deleteSavedRelation(label);
+    }
+    function startRelationLongPress(label) {
+        if (!label || label.dataset.customRelation !== "1") return;
+        clearRelationLongPress();
+        relationLongPressTimer = window.setTimeout(() => {
+            relationLongPressTimer = null;
+            handleRelationLongPress(label);
+        }, relationLongPressDuration);
+    }
+    function clearRelationLongPress() {
+        if (relationLongPressTimer) {
+            window.clearTimeout(relationLongPressTimer);
+            relationLongPressTimer = null;
+        }
+    }
+
+    if (editRelationGrid) {
+        editRelationGrid.addEventListener("pointerdown", (event) => {
+            const label = event.target.closest("label[data-custom-relation='1']");
+            if (label && editRelationGrid.contains(label)) startRelationLongPress(label);
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach((eventName) => {
+            editRelationGrid.addEventListener(eventName, clearRelationLongPress);
+        });
+        editRelationGrid.addEventListener("contextmenu", (event) => {
+            if (event.target.closest("label[data-custom-relation='1']")) event.preventDefault();
+        });
+        editRelationGrid.addEventListener("click", (event) => {
+            const label = event.target.closest("label");
+            if (!label || !editRelationGrid.contains(label)) return;
+            if (label.dataset.longPressHandled === "1") {
+                event.preventDefault();
+                label.dataset.longPressHandled = "";
+                return;
+            }
+            const radio = getRadioByLabel(label);
+            if (!radio) return;
+            if (radio.checked) {
+                event.preventDefault();
+                radio.checked = false;
+                return;
+            }
+            clearRelationCustomInput();
+        });
+    }
+    getRelationRadios().forEach((radio) => radio.addEventListener("change", clearRelationCustomInput));
+    if (editRelationAddButton) editRelationAddButton.addEventListener("click", applyAddedRelation);
+
+    const editTicketInput = document.getElementById("editTicketInput");
+    const editTicketMinus = document.getElementById("editTicketMinus");
+    const editTicketPlus = document.getElementById("editTicketPlus");
+    function changeEditTicket(delta) {
+        if (!editTicketInput) return;
+        const currentValue = parseInt(editTicketInput.value || "0", 10);
+        editTicketInput.value = Math.max(0, currentValue + delta);
+    }
+    if (editTicketMinus) editTicketMinus.addEventListener("click", () => changeEditTicket(-1));
+    if (editTicketPlus) editTicketPlus.addEventListener("click", () => changeEditTicket(1));
+})();
+</script>
+{% endblock %}

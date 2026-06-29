@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}축의금 정리 v2{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/diamond-ring.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="app-shell">
+        {% block app_header %}
+        <header class="app-header">
+            <a class="app-brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">💍</span>
+                <span class="brand-title">Happy Wedding v2</span>
+            </a>
+            {% block header_actions %}{% endblock %}
+        </header>
+        {% endblock %}
+
+        {% block global_flashes %}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        {% endblock %}
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+        {% block app_bottom_nav %}{% endblock %}
+    </div>
+
+    <div class="app-modal-backdrop" id="appModal" hidden>
+        <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+            <div class="app-modal-header">
+                <div class="app-modal-icon" id="appModalIcon" aria-hidden="true">!</div>
+                <h3 class="app-modal-title" id="appModalTitle">확인</h3>
+            </div>
+            <p class="app-modal-message" id="appModalMessage"></p>
+            <div class="app-modal-actions" id="appModalActions">
+                <button type="button" class="app-modal-button app-modal-cancel" id="appModalCancel">취소</button>
+                <button type="button" class="app-modal-button app-modal-confirm" id="appModalConfirm">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            const modal = document.getElementById("appModal");
+            const title = document.getElementById("appModalTitle");
+            const message = document.getElementById("appModalMessage");
+            const icon = document.getElementById("appModalIcon");
+            const cancelButton = document.getElementById("appModalCancel");
+            const confirmButton = document.getElementById("appModalConfirm");
+            const actions = document.getElementById("appModalActions");
+            if (!modal) return;
+            let resolveModal = null;
+            function close(result) {
+                modal.hidden = true;
+                confirmButton.classList.remove("danger");
+                icon.classList.remove("danger");
+                document.removeEventListener("keydown", onKeydown);
+                if (resolveModal) {
+                    resolveModal(result);
+                    resolveModal = null;
+                }
+            }
+            function onKeydown(event) {
+                if (event.key === "Escape") close(false);
+            }
+            function open(options) {
+                const opts = options || {};
+                title.textContent = opts.title || "확인";
+                message.textContent = opts.message || "";
+                confirmButton.textContent = opts.confirmText || "확인";
+                cancelButton.textContent = opts.cancelText || "취소";
+                const danger = Boolean(opts.danger);
+                const alertOnly = Boolean(opts.alertOnly);
+                icon.textContent = danger ? "!" : "i";
+                icon.classList.toggle("danger", danger);
+                confirmButton.classList.toggle("danger", danger);
+                cancelButton.hidden = alertOnly;
+                actions.classList.toggle("is-confirm", !alertOnly);
+                modal.hidden = false;
+                confirmButton.focus();
+                document.addEventListener("keydown", onKeydown);
+                return new Promise((resolve) => { resolveModal = resolve; });
+            }
+            cancelButton.addEventListener("click", () => close(false));
+            confirmButton.addEventListener("click", () => close(true));
+            modal.addEventListener("click", (event) => {
+                if (event.target === modal) close(false);
+            });
+            window.showAppAlert = (options) => open({ ...options, alertOnly: true });
+            window.showAppConfirm = (options) => open(options);
+
+            document.querySelectorAll("form[data-app-confirm]").forEach((form) => {
+                form.addEventListener("submit", async (event) => {
+                    if (form.dataset.appConfirmApproved === "1") {
+                        delete form.dataset.appConfirmApproved;
+                        return;
+                    }
+                    event.preventDefault();
+                    const ok = await window.showAppConfirm({
+                        title: form.dataset.confirmTitle || "확인할까요?",
+                        message: form.dataset.confirmMessage || "",
+                        confirmText: form.dataset.confirmText || "확인",
+                        cancelText: form.dataset.cancelText || "취소",
+                        danger: form.dataset.confirmDanger === "1",
+                    });
+                    if (ok) {
+                        form.dataset.appConfirmApproved = "1";
+                        form.requestSubmit();
+                    }
+                });
+            });
+
+            document.querySelectorAll("[data-app-confirm-submit]").forEach((button) => {
+                button.addEventListener("click", async (event) => {
+                    if (button.dataset.appConfirmApproved === "1") {
+                        delete button.dataset.appConfirmApproved;
+                        return;
+                    }
+                    event.preventDefault();
+                    const ok = await window.showAppConfirm({
+                        title: button.dataset.confirmTitle || "확인할까요?",
+                        message: button.dataset.confirmMessage || "",
+                        confirmText: button.dataset.confirmText || "확인",
+                        cancelText: button.dataset.cancelText || "취소",
+                        danger: button.dataset.confirmDanger === "1",
+                    });
+                    if (ok && button.form) {
+                        button.dataset.appConfirmApproved = "1";
+                        button.form.requestSubmit(button);
+                    }
+                });
+            });
+
+            document.querySelectorAll("[data-export-download]").forEach((downloadLink) => {
+                downloadLink.addEventListener("click", async (event) => {
+                    event.preventDefault();
+                    const ok = await window.showAppConfirm({
+                        title: "엑셀 파일을 다운로드할까요?",
+                        message: "현재 입력된 내역을 기준으로 파일이 생성됩니다.",
+                        confirmText: "다운로드",
+                        cancelText: "취소",
+                    });
+                    if (ok) {
+                        window.location.href = downloadLink.href;
+                    }
+                });
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

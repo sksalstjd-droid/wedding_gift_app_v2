@@ -1,0 +1,365 @@
+.edit-page {
+    padding-bottom: 96px;
+}
+
+.edit-header {
+    margin-bottom: 14px;
+}
+
+.edit-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 10px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.edit-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 24px;
+    font-weight: 950;
+}
+
+.edit-subtitle {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.edit-flash-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.edit-flash-message {
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.edit-flash-message.success {
+    background: var(--surface-success);
+    color: var(--success-dark);
+}
+
+.edit-flash-message.error {
+    background: var(--surface-danger);
+    color: var(--danger);
+}
+
+.edit-form-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.edit-field {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    align-items: center;
+    gap: 10px;
+}
+
+.edit-field > span {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.edit-field input,
+.edit-field textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    outline: none;
+    background: #fff;
+    color: var(--text);
+    padding: 11px 12px;
+    font-size: 16px;
+    font-weight: 750;
+    transition:
+        border-color var(--ease),
+        box-shadow var(--ease),
+        background var(--ease);
+}
+
+.edit-field textarea {
+    min-height: 86px;
+    resize: vertical;
+}
+
+.edit-field input:focus,
+.edit-field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-focus-primary);
+}
+
+.edit-money-row {
+    display: grid;
+    grid-template-columns: 1fr 42px;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-money-row input {
+    flex: 1;
+}
+
+.edit-money-row strong {
+    color: var(--text);
+    text-align: right;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.edit-side-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.edit-side-row input,
+.edit-relation-grid input {
+    display: none;
+}
+
+.edit-side-row label,
+.edit-relation-grid label {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 11px 10px;
+    background: #fff;
+    color: var(--muted);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    transition:
+        background var(--ease),
+        border-color var(--ease),
+        color var(--ease),
+        box-shadow var(--ease),
+        transform var(--ease);
+}
+
+.edit-side-row label:active,
+.edit-relation-grid label:active {
+    transform: scale(0.98);
+}
+
+.edit-relation-grid label[data-custom-relation="1"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.edit-side-row label {
+    padding: 12px 8px;
+}
+
+.edit-side-row input:checked + label,
+.edit-relation-grid input:checked + label {
+    border-color: var(--primary);
+    background: var(--surface-primary-soft);
+    color: var(--primary-dark);
+}
+
+#edit_side_bride:checked + label {
+    border-color: var(--primary);
+    background: var(--surface-primary-soft);
+    color: var(--primary-dark);
+}
+
+#edit_side_groom:checked + label {
+    border-color: var(--line-groom);
+    background: var(--surface-groom-soft);
+    color: var(--text-groom);
+}
+
+.edit-relation-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.edit-relation-add-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 46px;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-relation-add-button {
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(214, 93, 141, 0.34);
+    border-radius: var(--radius-md);
+    background: var(--surface-bride-soft);
+    color: var(--primary-dark);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background var(--ease),
+        border-color var(--ease),
+        color var(--ease),
+        transform var(--ease),
+        box-shadow var(--ease);
+}
+
+.edit-relation-add-button:active {
+    transform: scale(0.98);
+    background: var(--surface-primary-soft);
+}
+
+.edit-field.wide-field {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.edit-ticket-control {
+    display: grid;
+    grid-template-columns: 56px 1fr 56px;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-ticket-btn {
+    height: 46px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: var(--primary-dark);
+    font-size: 22px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background var(--ease),
+        border-color var(--ease),
+        color var(--ease),
+        transform var(--ease);
+}
+
+.edit-ticket-btn:active {
+    transform: scale(0.98);
+}
+
+.edit-ticket-control input {
+    height: 46px;
+    padding: 0;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 950;
+}
+
+.edit-submit-row {
+    position: sticky;
+    bottom: 76px;
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 10px;
+    padding: 12px 0 4px;
+    background: linear-gradient(
+        to top,
+        var(--bg) 0%,
+        var(--bg) 78%,
+        rgba(255, 247, 249, 0) 100%
+    );
+}
+
+.edit-toast-area {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+    z-index: 70;
+    pointer-events: none;
+}
+
+.edit-toast-message {
+    padding: 9px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    animation: editToastFadeOut 2.6s ease forwards;
+}
+
+.edit-toast-success {
+    border: 1px solid var(--line-success);
+    background: var(--surface-success);
+    color: var(--success);
+}
+
+@keyframes editToastFadeOut {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    12% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    78% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(6px);
+        visibility: hidden;
+    }
+}
+
+.edit-cancel-button,
+.edit-save-button {
+    height: 52px;
+    border: none;
+    border-radius: var(--radius-lg);
+    font-size: 15px;
+    font-weight: 950;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition:
+        background var(--ease),
+        border-color var(--ease),
+        color var(--ease),
+        box-shadow var(--ease),
+        transform var(--ease),
+        opacity var(--ease);
+}
+
+.edit-cancel-button:active,
+.edit-save-button:active {
+    transform: scale(0.985);
+}
+
+.edit-cancel-button {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+}
+
+.edit-save-button {
+    background: var(--primary);
+    color: #fff;
+    gap: 7px;
+    box-shadow: var(--shadow-primary-action);
+}

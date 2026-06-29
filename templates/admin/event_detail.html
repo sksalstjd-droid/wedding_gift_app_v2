@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ event.event_name }} 관리{% endblock %}
+{% block content %}
+<section class="page-title-box">
+    <h1>{{ event.event_name }}</h1>
+    <p class="muted">코드 {{ event.event_code }} · 상태 {{ event.status }} · 입력 {{ gift_count }}건</p>
+</section>
+
+<section class="form-card link-card">
+    <h2>공유 링크</h2>
+    <label>
+        입력 링크
+        <input class="form-input" readonly value="{{ url_for('event.login', event_code=event.event_code, _external=True) }}">
+    </label>
+    <div class="action-row">
+        <a class="primary-link" href="{{ url_for('event.login', event_code=event.event_code) }}">입력 화면 열기</a>
+        <a class="small-button" href="{{ url_for('admin.edit_event', event_id=event.id) }}">설정 수정</a>
+    </div>
+</section>
+
+<section class="danger-zone">
+    <h2>보관 처리</h2>
+    <p class="muted">보관 처리하면 기본 이벤트 목록에서 숨겨집니다. 데이터는 즉시 삭제하지 않습니다.</p>
+    <form method="post" action="{{ url_for('admin.archive_event', event_id=event.id) }}" data-app-confirm data-confirm-danger="1" data-confirm-title="이벤트를 보관할까요?" data-confirm-message="데이터는 삭제하지 않고 보관 상태로 변경됩니다." data-confirm-text="보관">
+        <label>
+            확인용 이벤트명
+            <input class="form-input" name="confirm_event_name" placeholder="{{ event.event_name }}" required>
+        </label>
+        <button class="danger-button" type="submit">보관 처리</button>
+    </form>
+</section>
+{% endblock %}
