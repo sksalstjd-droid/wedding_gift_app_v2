@@ -11,6 +11,10 @@ from services.security import hash_secret, is_safe_next_url, require_system_admi
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
+def build_event_name(groom_name: str, bride_name: str) -> str:
+    return f"{groom_name}♡{bride_name} 결혼식"
+
+
 @admin_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -48,7 +52,11 @@ def events():
 @require_system_admin
 def new_event():
     if request.method == "POST":
+        groom_name = request.form.get("groom_name", "").strip()
+        bride_name = request.form.get("bride_name", "").strip()
         event_name = request.form.get("event_name", "").strip()
+        if groom_name and bride_name:
+            event_name = build_event_name(groom_name, bride_name)
         side_a_label = request.form.get("side_a_label", "신부측").strip() or "신부측"
         side_b_label = request.form.get("side_b_label", "신랑측").strip() or "신랑측"
         input_pin = request.form.get("input_pin", "").strip()
@@ -64,6 +72,8 @@ def new_event():
         event = Event(
             event_code=event_code,
             event_name=event_name,
+            groom_name=groom_name or None,
+            bride_name=bride_name or None,
             side_a_label=side_a_label,
             side_b_label=side_b_label,
             input_pin_hash=hash_secret(input_pin),
@@ -97,7 +107,14 @@ def event_detail(event_id: int):
 def edit_event(event_id: int):
     event = Event.query.get_or_404(event_id)
     if request.method == "POST":
-        event.event_name = request.form.get("event_name", "").strip() or event.event_name
+        groom_name = request.form.get("groom_name", "").strip()
+        bride_name = request.form.get("bride_name", "").strip()
+        event.groom_name = groom_name or event.groom_name
+        event.bride_name = bride_name or event.bride_name
+        if groom_name and bride_name:
+            event.event_name = build_event_name(groom_name, bride_name)
+        else:
+            event.event_name = request.form.get("event_name", "").strip() or event.event_name
         event.side_a_label = request.form.get("side_a_label", "").strip() or "신부측"
         event.side_b_label = request.form.get("side_b_label", "").strip() or "신랑측"
         input_pin = request.form.get("input_pin", "").strip()
@@ -135,3 +152,21 @@ def archive_event(event_id: int):
     db.session.commit()
     flash("이벤트를 보관 처리했습니다.", "success")
     return redirect(url_for("admin.events", status="archived"))
+
+
+@admin_bp.route("/events/<int:event_id>/unarchive", methods=["POST"])
+@require_system_admin
+def unarchive_event(event_id: int):
+    event = Event.query.get_or_404(event_id)
+    event.status = "active"
+    event.archived_at = None
+    event.updated_at = utc_now()
+    log_action(
+        event_id=event.id,
+        actor_type="system_admin",
+        actor_name="system_admin",
+        action="event_unarchive",
+    )
+    db.session.commit()
+    flash("입력 마감을 해제했습니다.", "success")
+    return redirect(url_for("admin.event_detail", event_id=event.id))

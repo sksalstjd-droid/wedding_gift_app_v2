@@ -25,6 +25,20 @@ def get_event_or_404(event_code: str) -> Event:
     return Event.query.filter_by(event_code=event_code).first_or_404()
 
 
+def is_archived(event: Event) -> bool:
+    return event.status == "archived"
+
+
+def block_archived_write(event: Event, *, json_response: bool = False):
+    if not is_archived(event):
+        return None
+    message = "입력 마감된 이벤트입니다. 내역, 통계, 엑셀 다운로드만 가능합니다."
+    if json_response:
+        return jsonify({"success": False, "message": message}), 403
+    flash(message, "error")
+    return redirect(url_for("event.records", event_code=event.event_code))
+
+
 def active_gifts_query(event: Event):
     return Gift.query.filter(Gift.event_id == event.id, Gift.deleted_at.is_(None))
 
@@ -95,9 +109,9 @@ def relation_filter_options(event: Event) -> list[dict[str, str]]:
 @event_bp.route("/login", methods=["GET", "POST"])
 def login(event_code: str):
     event = get_event_or_404(event_code)
-    if event.status != "active":
+    if event.status not in {"active", "archived"}:
         flash("현재 사용할 수 없는 이벤트입니다.", "error")
-    if request.method == "POST" and event.status == "active":
+    if request.method == "POST" and event.status in {"active", "archived"}:
         input_pin = request.form.get("input_pin", "").strip()
         inputter_name = request.form.get("inputter_name", "").strip()
         if not inputter_name:
@@ -130,6 +144,9 @@ def input_page(event_code: str):
     inputter_name = get_inputter_name(event_code)
 
     if request.method == "POST":
+        archived_response = block_archived_write(event)
+        if archived_response:
+            return archived_response
         side = request.form.get("side", "a")
         if side not in {"a", "b"}:
             side = "a"
@@ -232,6 +249,9 @@ def edit_gift(event_code: str, gift_id: int):
     inputter_name = get_inputter_name(event_code)
 
     if request.method == "POST":
+        archived_response = block_archived_write(event)
+        if archived_response:
+            return archived_response
         side = request.form.get("side", gift.side)
         if side not in {"a", "b"}:
             side = gift.side
@@ -305,6 +325,9 @@ def edit_gift(event_code: str, gift_id: int):
 @require_event_input
 def reset_event_data(event_code: str):
     event = get_event_or_404(event_code)
+    archived_response = block_archived_write(event)
+    if archived_response:
+        return archived_response
     input_pin = request.form.get("input_pin", "").strip()
     inputter_name = get_inputter_name(event_code)
     if not verify_secret(event.input_pin_hash, input_pin):
@@ -330,10 +353,42 @@ def reset_event_data(event_code: str):
     return redirect(url_for("event.input_page", event_code=event.event_code, reset=1))
 
 
+@event_bp.route("/archive", methods=["POST"])
+@require_event_input
+def archive_event(event_code: str):
+    event = get_event_or_404(event_code)
+    archived_response = block_archived_write(event)
+    if archived_response:
+        return archived_response
+
+    input_pin = request.form.get("input_pin", "").strip()
+    inputter_name = get_inputter_name(event_code)
+    if not verify_secret(event.input_pin_hash, input_pin):
+        flash("입력 PIN이 올바르지 않아 입력 마감을 실행하지 않았습니다.", "error")
+        return redirect(url_for("event.input_page", event_code=event.event_code))
+
+    now = utc_now()
+    event.status = "archived"
+    event.archived_at = now
+    event.updated_at = now
+    log_action(
+        event_id=event.id,
+        actor_name=inputter_name,
+        action="event_archive",
+        detail="archived_by_inputter",
+    )
+    db.session.commit()
+    flash("입력이 마감되었습니다. 내역, 통계, 엑셀 다운로드만 가능합니다.", "success")
+    return redirect(url_for("event.records", event_code=event.event_code))
+
+
 @event_bp.route("/gifts/<int:gift_id>/delete", methods=["POST"])
 @require_event_input
 def delete_gift(event_code: str, gift_id: int):
     event = get_event_or_404(event_code)
+    archived_response = block_archived_write(event)
+    if archived_response:
+        return archived_response
     gift = Gift.query.filter_by(id=gift_id, event_id=event.id).filter(Gift.deleted_at.is_(None)).first_or_404()
     inputter_name = get_inputter_name(event_code)
     gift.deleted_at = utc_now()
@@ -362,6 +417,9 @@ def get_relationship_category_or_404(category_id: int, event_id: int):
 @require_event_input
 def relationship_category_delete_status(event_code: str, category_id: int):
     event = get_event_or_404(event_code)
+    archived_response = block_archived_write(event, json_response=True)
+    if archived_response:
+        return archived_response
     category = get_relationship_category_or_404(category_id, event.id)
     if category is None:
         return jsonify({"success": False, "message": "이미 삭제되었거나 찾을 수 없는 관계입니다."}), 404
@@ -383,6 +441,9 @@ def relationship_category_delete_status(event_code: str, category_id: int):
 @require_event_input
 def delete_relationship_category(event_code: str, category_id: int):
     event = get_event_or_404(event_code)
+    archived_response = block_archived_write(event, json_response=True)
+    if archived_response:
+        return archived_response
     category = get_relationship_category_or_404(category_id, event.id)
     if category is None:
         return jsonify({"success": False, "message": "이미 삭제되었거나 찾을 수 없는 관계입니다."}), 404

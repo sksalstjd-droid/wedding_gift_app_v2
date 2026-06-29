@@ -23,6 +23,8 @@ class Event(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     event_code = db.Column(db.String(16), unique=True, nullable=False, index=True)
     event_name = db.Column(db.String(120), nullable=False)
+    groom_name = db.Column(db.String(80), nullable=True)
+    bride_name = db.Column(db.String(80), nullable=True)
     side_a_label = db.Column(db.String(30), nullable=False, default="신부측")
     side_b_label = db.Column(db.String(30), nullable=False, default="신랑측")
     input_pin_hash = db.Column(db.String(255), nullable=False)
