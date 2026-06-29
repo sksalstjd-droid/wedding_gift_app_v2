@@ -137,6 +137,17 @@ h2 { font-size: 18px; }
 .empty-card { color: var(--muted); text-align: center; font-weight: 800; }
 .link-card { display: grid; gap: 10px; }
 .danger-zone { margin-top: 14px; background: #fffafa; border-color: #ffd3d3; }
+.danger-zone form {
+    display: grid;
+    gap: 10px;
+}
+
+.danger-zone label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 850;
+}
 
 .admin-event-grid {
     display: grid;

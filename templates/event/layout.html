@@ -26,6 +26,12 @@
 {% endblock %}
 
 {% block content %}
+{% if event.status == 'archived' %}
+    <div class="event-archived-banner">
+        <strong>입력 마감된 이벤트입니다.</strong>
+        <span>내역, 통계, 엑셀 다운로드만 가능합니다.</span>
+    </div>
+{% endif %}
 {% block event_content %}{% endblock %}
 {% endblock %}
 

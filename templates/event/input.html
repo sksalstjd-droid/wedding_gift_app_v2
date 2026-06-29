@@ -8,6 +8,16 @@
         <h2>축의금 입력</h2>
     </div>
 
+    {% if event.status == 'archived' %}
+        <section class="form-card archived-readonly-card">
+            <strong>입력 마감된 이벤트입니다.</strong>
+            <p>내역, 통계, 엑셀 다운로드만 가능합니다.</p>
+            <div class="archived-action-row">
+                <a href="{{ url_for('event.records', event_code=event.event_code) }}">내역 보기</a>
+                <a href="{{ url_for('event.summary', event_code=event.event_code) }}">통계 보기</a>
+            </div>
+        </section>
+    {% else %}
     <form method="POST" class="gift-form" id="giftInputForm" autocomplete="off">
         <input type="hidden" id="envelopeNoInput" name="envelope_no" value="{{ next_no }}">
 
@@ -15,16 +25,25 @@
             <summary>
                 <span>
                     <i class="bi bi-exclamation-triangle"></i>
-                    전체 초기화
+                    운영 관리
                 </span>
                 <i class="bi bi-chevron-down"></i>
             </summary>
             <div class="admin-reset-body">
-                <p>현재 이벤트의 입력 내역과 추가한 관계를 초기화합니다.</p>
-                <button type="button" class="danger-reset-button" id="openResetModal">
-                    <i class="bi bi-exclamation-triangle"></i>
-                    전체 데이터 초기화
-                </button>
+                <div class="operation-manage-item">
+                    <p>입력된 축의금 내역을 모두 초기화합니다.</p>
+                    <button type="button" class="danger-reset-button" id="openResetModal">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        전체 초기화
+                    </button>
+                </div>
+                <div class="operation-manage-item">
+                    <p>입력을 마감하고 조회 전용으로 전환합니다.</p>
+                    <button type="button" class="danger-reset-button archive-event-button" id="openArchiveModal">
+                        <i class="bi bi-lock-fill"></i>
+                        입력 마감
+                    </button>
+                </div>
             </div>
         </details>
 
@@ -203,6 +222,7 @@
             </button>
         </div>
     </form>
+    {% endif %}
 
     <section class="recent-section">
         <h3 class="small-section-title">최근 입력</h3>
@@ -217,6 +237,7 @@
                             </div>
                             <div class="record-right">
                                 <span class="record-amount">{{ gift.amount|money }}</span>
+                                {% if event.status != 'archived' %}
                                 <details class="record-menu">
                                     <summary class="record-menu-button" aria-label="최근 입력 메뉴">
                                         <i class="bi bi-three-dots-vertical"></i>
@@ -247,6 +268,7 @@
                                         </form>
                                     </div>
                                 </details>
+                                {% endif %}
                             </div>
                         </div>
                         <div class="record-sub-row">
@@ -270,6 +292,7 @@
     </section>
 </section>
 
+{% if event.status != 'archived' %}
 <div class="app-modal-backdrop" id="envelopeModal" hidden>
     <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="envelopeModalTitle">
         <div class="app-modal-header">
@@ -293,6 +316,10 @@
     <input type="hidden" name="input_pin" id="resetPinHidden">
 </form>
 
+<form method="POST" action="{{ url_for('event.archive_event', event_code=event.event_code) }}" id="archiveEventForm">
+    <input type="hidden" name="input_pin" id="archivePinHidden">
+</form>
+
 <div class="app-modal-backdrop" id="resetModal" hidden>
     <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
         <div class="app-modal-header">
@@ -311,9 +338,32 @@
         </div>
     </div>
 </div>
+
+<div class="app-modal-backdrop" id="archiveModal" hidden>
+    <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
+        <div class="app-modal-header">
+            <div class="app-modal-icon danger" aria-hidden="true">!</div>
+            <h3 class="app-modal-title" id="archiveModalTitle">입력을 마감할까요?</h3>
+        </div>
+        <p class="app-modal-message">입력 마감 후에는 새 입력, 수정, 삭제가 불가능합니다.
+내역, 통계, 엑셀 다운로드는 계속 가능합니다.
+계속하려면 PIN을 입력해 주세요.</p>
+        <label class="reset-modal-input-wrap">
+            <span>PIN</span>
+            <input id="archivePinInput" type="password" inputmode="numeric" autocomplete="off">
+        </label>
+        <p class="reset-pin-error" id="archivePinError" hidden>입력 PIN을 입력해 주세요.</p>
+        <div class="app-modal-actions is-confirm">
+            <button type="button" class="app-modal-button app-modal-cancel" id="archiveModalCancel">취소</button>
+            <button type="button" class="app-modal-button app-modal-confirm danger" id="archiveModalApply">마감</button>
+        </div>
+    </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
+{% if event.status != 'archived' %}
 <script>
 (() => {
     const eventCode = {{ event.event_code|tojson }};
@@ -339,6 +389,11 @@
     const resetPinHidden = document.getElementById("resetPinHidden");
     const resetPinError = document.getElementById("resetPinError");
     const resetEventForm = document.getElementById("resetEventForm");
+    const archiveModal = document.getElementById("archiveModal");
+    const archivePinInput = document.getElementById("archivePinInput");
+    const archivePinHidden = document.getElementById("archivePinHidden");
+    const archivePinError = document.getElementById("archivePinError");
+    const archiveEventForm = document.getElementById("archiveEventForm");
 
     function selectedSide() {
         return document.querySelector("input[name='side']:checked")?.value || "a";
@@ -529,6 +584,38 @@
         }
     });
 
+    document.getElementById("openArchiveModal").addEventListener("click", () => {
+        archivePinInput.value = "";
+        archivePinError.hidden = true;
+        archiveModal.hidden = false;
+        setTimeout(() => archivePinInput.focus(), 30);
+    });
+    document.getElementById("archiveModalCancel").addEventListener("click", () => {
+        archiveModal.hidden = true;
+    });
+    document.getElementById("archiveModalApply").addEventListener("click", () => {
+        const pin = archivePinInput.value.trim();
+        if (!pin) {
+            archivePinError.hidden = false;
+            archivePinInput.focus();
+            return;
+        }
+        archivePinHidden.value = pin;
+        archiveEventForm.requestSubmit();
+    });
+    archiveModal.addEventListener("click", (event) => {
+        if (event.target === archiveModal) archiveModal.hidden = true;
+    });
+    archivePinInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            document.getElementById("archiveModalApply").click();
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            archiveModal.hidden = true;
+        }
+    });
+
     document.querySelectorAll(".record-menu").forEach((menu) => {
         menu.addEventListener("toggle", function () {
             if (!menu.open) return;
@@ -547,4 +634,5 @@
     });
 })();
 </script>
+{% endif %}
 {% endblock %}

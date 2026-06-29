@@ -248,6 +248,10 @@ def edit_gift(event_code: str, gift_id: int):
     gift = Gift.query.filter_by(id=gift_id, event_id=event.id).filter(Gift.deleted_at.is_(None)).first_or_404()
     inputter_name = get_inputter_name(event_code)
 
+    if request.method == "GET" and is_archived(event):
+        flash("입력 마감된 이벤트입니다. 내역 확인만 가능합니다.", "error")
+        return redirect(url_for("event.records", event_code=event.event_code))
+
     if request.method == "POST":
         archived_response = block_archived_write(event)
         if archived_response:

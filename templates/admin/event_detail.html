@@ -186,6 +186,22 @@
             </form>
         {% endif %}
     </section>
+
+    <section class="danger-zone">
+        <h2>위험 구역</h2>
+        <p class="muted">이벤트와 관련된 입력 내역, 관계, 로그가 모두 완전히 삭제됩니다.</p>
+        <form method="post" action="{{ url_for('admin.hard_delete_event', event_id=event.id) }}" data-app-confirm data-confirm-danger="1" data-confirm-title="이벤트를 완전히 삭제할까요?" data-confirm-message="삭제 후 복구할 수 없습니다." data-confirm-text="완전 삭제">
+            <label>
+                확인용 이벤트명
+                <input class="form-input" name="confirm_event_name" placeholder="{{ event.event_name }}" required>
+            </label>
+            <label>
+                관리자 비밀번호
+                <input class="form-input" type="password" name="admin_password" autocomplete="current-password" required>
+            </label>
+            <button class="danger-button" type="submit">이벤트 완전 삭제</button>
+        </form>
+    </section>
 {% elif tab == 'logs' %}
     <section class="form-card">
         <h2>활동 로그</h2>

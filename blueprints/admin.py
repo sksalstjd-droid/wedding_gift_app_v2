@@ -4,7 +4,7 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from werkzeug.security import check_password_hash
 
 from extensions import db
-from models import AdminUser, AuditLog, Event, Gift, log_action, utc_now
+from models import AdminUser, AuditLog, Event, Gift, RelationshipCategory, log_action, utc_now
 from services.event_codes import generate_event_code
 from services.security import hash_secret, is_safe_next_url, require_system_admin
 
@@ -236,3 +236,27 @@ def unarchive_event(event_id: int):
     db.session.commit()
     flash("입력 마감을 해제했습니다.", "success")
     return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
+
+
+@admin_bp.route("/events/<int:event_id>/delete", methods=["POST"])
+@require_system_admin
+def hard_delete_event(event_id: int):
+    event = Event.query.get_or_404(event_id)
+    confirm_name = request.form.get("confirm_event_name", "").strip()
+    password = request.form.get("admin_password", "")
+    admin = AdminUser.query.get(session.get("system_admin_id"))
+
+    if not admin or not check_password_hash(admin.password_hash, password):
+        flash("관리자 비밀번호가 올바르지 않아 삭제하지 않았습니다.", "error")
+        return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
+    if confirm_name != event.event_name:
+        flash("이벤트명이 일치하지 않아 삭제하지 않았습니다.", "error")
+        return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
+
+    AuditLog.query.filter_by(event_id=event.id).delete(synchronize_session=False)
+    Gift.query.filter_by(event_id=event.id).delete(synchronize_session=False)
+    RelationshipCategory.query.filter_by(event_id=event.id).delete(synchronize_session=False)
+    db.session.delete(event)
+    db.session.commit()
+    flash("이벤트를 완전히 삭제했습니다.", "success")
+    return redirect(url_for("admin.events", status="all"))

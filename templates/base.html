@@ -13,8 +13,12 @@
         {% block app_header %}
         <header class="app-header">
             <a class="app-brand" href="{{ url_for('index') }}">
-                <span class="brand-mark">💍</span>
-                <span class="brand-title">Happy Wedding v2</span>
+                <img
+                    src="{{ url_for('static', filename='images/diamond-ring.png') }}"
+                    alt=""
+                    class="app-title-icon"
+                >
+                <span class="brand-title">Happy Wedding</span>
             </a>
             {% block header_actions %}{% endblock %}
         </header>

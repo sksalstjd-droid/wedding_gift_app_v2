@@ -27,6 +27,70 @@
     text-overflow: ellipsis;
 }
 
+.event-archived-banner {
+    width: min(100% - 28px, var(--content-max));
+    margin: 12px auto 0;
+    border: 1px solid #f0d6a5;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    background: #fff8e8;
+    color: #7a4b00;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.event-archived-banner strong,
+.event-archived-banner span {
+    display: block;
+}
+
+.archived-readonly-card {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
+    color: var(--text);
+}
+
+.archived-readonly-card strong {
+    font-size: 16px;
+    font-weight: 950;
+}
+
+.archived-readonly-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.archived-action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.archived-action-row a {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 950;
+    text-decoration: none;
+}
+
+.operation-manage-item + .operation-manage-item {
+    margin-top: 12px;
+}
+
+.archive-event-button {
+    margin-top: 0;
+}
+
 .envelope-prefix {
     border: 0;
     cursor: pointer;
@@ -118,6 +182,7 @@
 }
 
 #resetModal,
+#archiveModal,
 #envelopeModal {
     display: flex;
     align-items: center;
@@ -126,11 +191,13 @@
 }
 
 #resetModal[hidden],
+#archiveModal[hidden],
 #envelopeModal[hidden] {
     display: none;
 }
 
 #resetModal .app-modal-card,
+#archiveModal .app-modal-card,
 #envelopeModal .app-modal-card {
     width: 100%;
     max-width: 292px;
@@ -139,17 +206,20 @@
 }
 
 #resetModal .app-modal-title,
+#archiveModal .app-modal-title,
 #envelopeModal .app-modal-title {
     font-size: 17px;
     word-break: keep-all;
 }
 
 #resetModal .app-modal-message,
+#archiveModal .app-modal-message,
 #envelopeModal .app-modal-message {
     font-size: 12px;
 }
 
 #resetModal .app-modal-button,
+#archiveModal .app-modal-button,
 #envelopeModal .app-modal-button {
     min-width: 0;
     padding: 0 14px;
