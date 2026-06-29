@@ -48,7 +48,7 @@ class Gift(db.Model):
     __tablename__ = "gifts"
     __table_args__ = (
         db.Index(
-            "uq_gift_active_event_side_envelope",
+            "uq_gifts_active_envelope",
             "event_id",
             "side",
             "envelope_no",

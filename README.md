@@ -21,13 +21,18 @@ v1 기능을 이벤트별로 독립 실행할 수 있게 만들기 위한 Flask/
 
 ## 로컬 실행
 
-```bash
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+Windows PowerShell 기준:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env
-flask --app app init-db
+
+copy .env.example .env
+
+flask --app app db upgrade
 flask --app app create-admin --username admin
+
 python app.py
 ```
 
@@ -44,7 +49,33 @@ http://127.0.0.1:5000/admin/login
 - App: Vercel 또는 Flask 실행 가능 플랫폼
 - DB: Neon Postgres
 
-`DATABASE_URL`에 Postgres URL을 설정하면 됩니다.
+`DATABASE_URL`에 Postgres URL을 설정하면 됩니다. `postgres://` 또는
+`postgresql://` 형식은 앱 설정에서 `postgresql+psycopg://` 형식으로
+보정됩니다.
+
+예시:
+
+```env
+DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST/DBNAME?sslmode=require
+```
+
+## DB 마이그레이션
+
+신규 개발/배포 흐름은 Flask-Migrate 기준입니다.
+
+```powershell
+flask --app app db upgrade
+```
+
+모델 변경 후에는 다음 순서로 migration을 생성하고 적용합니다.
+
+```powershell
+flask --app app db migrate -m "describe change"
+flask --app app db upgrade
+```
+
+초기 개발용 `flask --app app init-db` 명령은 남겨두었지만, 새 환경에서는
+`flask db upgrade`를 우선 사용하세요.
 
 ## 현재 범위
 
@@ -62,10 +93,8 @@ http://127.0.0.1:5000/admin/login
 
 추가 예정:
 
-- v1 입력 UX 세부 이식
-- 관계 추가/삭제 UI
-- 상세 통계
+- 관리자 화면 정리
+- 태블릿/PC 레이아웃 대응
 - 더 강한 삭제 보관/복구 정책
-- 초성 검색
 - 테스트 코드
 - 배포 설정 세부화

@@ -1,7 +1,20 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
+
+
+def normalize_database_url(database_url: str | None) -> str:
+    if not database_url:
+        return f"sqlite:///{BASE_DIR / 'wedding_gift_v2_dev.db'}"
+    if database_url.startswith("postgres://"):
+        return database_url.replace("postgres://", "postgresql+psycopg://", 1)
+    if database_url.startswith("postgresql://"):
+        return database_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return database_url
 
 
 class Config:
@@ -13,14 +26,10 @@ class Config:
     """
 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key-change-before-deploy")
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        f"sqlite:///{BASE_DIR / 'wedding_gift_v2_dev.db'}",
-    )
+    SQLALCHEMY_DATABASE_URI = normalize_database_url(os.getenv("DATABASE_URL"))
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
 
-    # If this is set to "1", app startup creates tables for early local work.
-    # For production, use a proper migration flow later.
-    AUTO_CREATE_TABLES = os.getenv("AUTO_CREATE_TABLES", "1") == "1"
+    # Legacy helper for early local work. Prefer `flask --app app db upgrade`.
+    AUTO_CREATE_TABLES = os.getenv("AUTO_CREATE_TABLES", "0") == "1"

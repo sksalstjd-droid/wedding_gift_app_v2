@@ -2,7 +2,7 @@ import click
 from flask import Flask, redirect, url_for
 
 from config import Config
-from extensions import db
+from extensions import db, migrate
 from models import AdminUser
 from services.formatting import format_datetime, format_money
 from services.security import hash_secret
@@ -13,6 +13,7 @@ def create_app(config_class=Config) -> Flask:
     app.config.from_object(config_class)
 
     db.init_app(app)
+    migrate.init_app(app, db)
 
     from blueprints.admin import admin_bp
     from blueprints.event import event_bp
