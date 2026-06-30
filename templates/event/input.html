@@ -1,6 +1,6 @@
 {% extends "event/layout.html" %}
 
-{% block title %}{{ event.event_name }} 입력{% endblock %}
+{% block title %}Happy Wedding 입력{% endblock %}
 
 {% block event_content %}
 <section class="input-page">
@@ -51,33 +51,21 @@
             <div class="side-row">
                 <div class="side-row-label">구분</div>
                 <div class="side-row-buttons">
-                    <input
-                        type="radio"
-                        id="side_a"
-                        name="side"
-                        value="a"
-                        data-default-envelope-no="1"
-                        data-side-label="{{ event.side_a_label }}"
-                        {% if next_side == "a" %}checked{% endif %}
-                    >
-                    <label for="side_a" class="side-button">
-                        <i class="bi bi-heart-fill"></i>
-                        {{ event.side_a_label }}
-                    </label>
-
-                    <input
-                        type="radio"
-                        id="side_b"
-                        name="side"
-                        value="b"
-                        data-default-envelope-no="1"
-                        data-side-label="{{ event.side_b_label }}"
-                        {% if next_side == "b" %}checked{% endif %}
-                    >
-                    <label for="side_b" class="side-button">
-                        <i class="bi bi-heart"></i>
-                        {{ event.side_b_label }}
-                    </label>
+                    {% for side_option in side_options %}
+                        <input
+                            type="radio"
+                            id="side_{{ side_option.value }}"
+                            name="side"
+                            value="{{ side_option.value }}"
+                            data-default-envelope-no="1"
+                            data-side-label="{{ side_option.label }}"
+                            {% if next_side == side_option.value %}checked{% endif %}
+                        >
+                        <label for="side_{{ side_option.value }}" class="side-button">
+                            <i class="bi {{ side_option.icon }}"></i>
+                            {{ side_option.label }}
+                        </label>
+                    {% endfor %}
                 </div>
             </div>
         </div>
@@ -115,12 +103,13 @@
                     </div>
                     <div class="compact-amount-row">
                         <input
-                            type="number"
+                            type="text"
                             id="amount_man"
                             name="amount_man"
                             class="form-input compact-amount-input"
                             min="1"
                             inputmode="numeric"
+                            autocomplete="off"
                             enterkeyhint="done"
                             required
                         >
@@ -145,12 +134,13 @@
                         <i class="bi bi-dash-lg"></i>
                     </button>
                     <input
-                        type="number"
+                        type="text"
                         id="meal_ticket_count"
                         name="meal_ticket_count"
                         class="ticket-input"
                         min="0"
                         inputmode="numeric"
+                        autocomplete="off"
                         value="1"
                         required
                         readonly
@@ -302,7 +292,7 @@
         <p class="app-modal-message">현재 선택한 구분의 봉투번호를 입력하세요.</p>
         <label class="envelope-modal-input-wrap">
             <span>#</span>
-            <input id="envelopeModalInput" inputmode="numeric" pattern="[0-9]*">
+            <input id="envelopeModalInput" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]*">
         </label>
         <p class="envelope-modal-error" id="envelopeModalError" hidden>1 이상의 숫자를 입력해 주세요.</p>
         <div class="app-modal-actions is-confirm">

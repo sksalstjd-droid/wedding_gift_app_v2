@@ -1,49 +1,55 @@
 {% extends "base.html" %}
 {% block title %}{{ '이벤트 수정' if event else '새 이벤트' }}{% endblock %}
 {% block content %}
-<section class="form-card">
+<section class="form-card admin-settings-card admin-event-form-card">
     <h1>{{ '이벤트 수정' if event else '새 이벤트 만들기' }}</h1>
-    <p class="muted">입력자 접속에 사용할 PIN을 설정하세요.</p>
-    <form method="post" class="stack-form">
-        <div class="two-col">
-            <label>
-                신랑 이름
-                <input class="form-input" name="groom_name" value="{{ event.groom_name if event and event.groom_name else '' }}" placeholder="예) 민성" required>
-            </label>
-            <label>
-                신부 이름
-                <input class="form-input" name="bride_name" value="{{ event.bride_name if event and event.bride_name else '' }}" placeholder="예) 지은" required>
-            </label>
-        </div>
+    <form method="post" class="admin-settings-form admin-event-form">
+        <div class="admin-settings-fields">
+            <div class="admin-composite-control admin-inline-control">
+                <label class="admin-control-label" for="eventNameInput">이벤트명</label>
+                <input class="form-input" id="eventNameInput" name="event_name" value="{{ event.event_name if event else '' }}" placeholder="예) 민성 결혼식" required>
+            </div>
 
-        <fieldset class="admin-fieldset">
-            <legend>측 선택</legend>
-            {% set selected_order = 'groom_first' if event and event.side_a_label == '신랑측' else 'bride_first' %}
-            <div class="side-toggle">
-                <label class="side-option">
-                    <input type="radio" name="side_order" value="groom_first" {% if selected_order == 'groom_first' %}checked{% endif %}>
-                    <span>신랑측 먼저</span>
+            <div class="admin-couple-control">
+                <label class="admin-couple-field">
+                    <span>신랑 이름</span>
+                    <input class="form-input" name="groom_name" value="{{ event.groom_name if event and event.groom_name else '' }}" placeholder="선택 입력">
                 </label>
-                <label class="side-option">
-                    <input type="radio" name="side_order" value="bride_first" {% if selected_order == 'bride_first' %}checked{% endif %}>
-                    <span>신부측 먼저</span>
+                <label class="admin-couple-field">
+                    <span>신부 이름</span>
+                    <input class="form-input" name="bride_name" value="{{ event.bride_name if event and event.bride_name else '' }}" placeholder="선택 입력">
                 </label>
             </div>
-        </fieldset>
 
-        <div class="two-col">
-            <label>
-                입력 PIN {{ '(변경할 때만 입력)' if event else '' }}
-                <input class="form-input" name="input_pin" type="password" inputmode="numeric" {% if not event %}required{% endif %}>
-            </label>
-            <label>
-                입력 PIN 확인
-                <input class="form-input" name="input_pin_confirm" type="password" inputmode="numeric" {% if not event %}required{% endif %}>
-            </label>
+            {% set selected_order = event.side_order if event and event.side_order else 'bride_first' %}
+            <div class="admin-composite-control admin-priority-control">
+                <span class="admin-control-label">우선</span>
+                <div class="admin-priority-options">
+                    <label class="admin-priority-option">
+                        <input type="radio" name="side_order" value="groom_first" {% if selected_order == 'groom_first' %}checked{% endif %}>
+                        <span>신랑측</span>
+                    </label>
+                    <label class="admin-priority-option">
+                        <input type="radio" name="side_order" value="bride_first" {% if selected_order == 'bride_first' %}checked{% endif %}>
+                        <span>신부측</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="admin-pin-controls">
+                <div class="admin-composite-control admin-inline-control admin-pin-control">
+                    <label class="admin-control-label" for="eventInputPin">입력 PIN</label>
+                    <input id="eventInputPin" class="form-input" name="input_pin" type="password" inputmode="numeric" autocomplete="off" {% if not event %}required{% endif %}>
+                </div>
+                <div class="admin-composite-control admin-inline-control admin-pin-control">
+                    <label class="admin-control-label" for="eventInputPinConfirm">PIN 확인</label>
+                    <input id="eventInputPinConfirm" class="form-input" name="input_pin_confirm" type="password" inputmode="numeric" autocomplete="off" {% if not event %}required{% endif %}>
+                </div>
+            </div>
         </div>
 
         <button class="primary-button" type="submit">저장</button>
-        <a class="text-link" href="{{ url_for('admin.event_detail', event_id=event.id, tab='settings') if event else url_for('admin.events') }}">돌아가기</a>
+        <a class="admin-form-back-link" href="{{ url_for('admin.event_detail', event_id=event.id, tab='settings') if event else url_for('admin.events') }}">돌아가기</a>
     </form>
 </section>
 {% endblock %}

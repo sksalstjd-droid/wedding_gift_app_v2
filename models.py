@@ -27,6 +27,7 @@ class Event(db.Model):
     bride_name = db.Column(db.String(80), nullable=True)
     side_a_label = db.Column(db.String(30), nullable=False, default="신부측")
     side_b_label = db.Column(db.String(30), nullable=False, default="신랑측")
+    side_order = db.Column(db.String(20), nullable=False, default="bride_first")
     input_pin_hash = db.Column(db.String(255), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="active", index=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
@@ -44,6 +45,9 @@ class Event(db.Model):
 
     def side_label(self, side: str) -> str:
         return self.side_a_label if side == "a" else self.side_b_label
+
+    def ordered_sides(self) -> list[str]:
+        return ["b", "a"] if self.side_order == "groom_first" else ["a", "b"]
 
 
 class Gift(db.Model):

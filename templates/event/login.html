@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ event.event_name }} 입력 로그인{% endblock %}
+{% block title %}Happy Wedding 입력 로그인{% endblock %}
 {% block extra_head %}
 <link
     rel="stylesheet"
@@ -19,19 +19,48 @@
                 alt=""
                 class="login-title-icon"
             >
-            <h1>{{ event.event_name }}</h1>
+            <h1>Happy Wedding</h1>
         </div>
         <p class="login-description">입력 PIN과 입력자 이름을 입력하세요.</p>
 
         <form method="post" class="login-form">
             <label class="login-label" for="inputterName">입력자 이름</label>
-            <input id="inputterName" class="login-input login-name-input" name="inputter_name" autocomplete="name" required>
+            <input id="inputterName" class="login-input login-name-input" name="inputter_name" autocomplete="off" required>
 
             <label class="login-label" for="inputPin">입력 PIN</label>
-            <input id="inputPin" class="login-input" name="input_pin" type="password" inputmode="numeric" required>
+            <input id="inputPin" class="login-input" name="input_pin" type="password" inputmode="numeric" autocomplete="off" required>
 
             <button class="login-submit-button" type="submit">입장</button>
         </form>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    const form = document.querySelector(".login-form");
+    const inputterNameInput = document.getElementById("inputterName");
+    const inputterNameKey = "wedding_inputter_name_{{ event.event_code }}";
+
+    try {
+        const savedName = localStorage.getItem(inputterNameKey);
+        if (savedName && inputterNameInput && !inputterNameInput.value) {
+            inputterNameInput.value = savedName;
+        }
+    } catch (error) {
+        // localStorage may be unavailable in private or restricted browser contexts.
+    }
+
+    form?.addEventListener("submit", () => {
+        const inputterName = inputterNameInput?.value.trim();
+        if (!inputterName) return;
+        try {
+            localStorage.setItem(inputterNameKey, inputterName);
+        } catch (error) {
+            // PIN is intentionally never stored; failing to store the name should not block login.
+        }
+    });
+})();
+</script>
 {% endblock %}

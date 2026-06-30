@@ -38,7 +38,7 @@
         <div class="form-card edit-form-card">
             <div class="edit-field">
                 <span>봉투번호</span>
-                <input type="number" name="envelope_no" value="{{ gift.envelope_no }}" min="1" required>
+                <input type="text" name="envelope_no" value="{{ gift.envelope_no }}" min="1" inputmode="numeric" autocomplete="off" required>
             </div>
 
             <div class="edit-field">
@@ -49,17 +49,17 @@
             <div class="edit-field">
                 <span>구분</span>
                 <div class="edit-side-row">
-                    <input type="radio" id="edit_side_a" name="side" value="a" {% if gift.side == 'a' %}checked{% endif %}>
-                    <label for="edit_side_a">♥ {{ event.side_a_label }}</label>
-                    <input type="radio" id="edit_side_b" name="side" value="b" {% if gift.side == 'b' %}checked{% endif %}>
-                    <label for="edit_side_b">♡ {{ event.side_b_label }}</label>
+                    {% for side_option in side_options %}
+                        <input type="radio" id="edit_side_{{ side_option.value }}" name="side" value="{{ side_option.value }}" {% if gift.side == side_option.value %}checked{% endif %}>
+                        <label for="edit_side_{{ side_option.value }}">{{ '♥' if side_option.value == 'a' else '♡' }} {{ side_option.label }}</label>
+                    {% endfor %}
                 </div>
             </div>
 
             <div class="edit-field">
                 <span>금액</span>
                 <div class="edit-money-row">
-                    <input type="number" name="amount" value="{{ gift.amount // 10000 }}" min="1" required>
+                    <input type="text" name="amount" value="{{ gift.amount // 10000 }}" min="1" inputmode="numeric" autocomplete="off" required>
                     <strong>만원</strong>
                 </div>
             </div>
@@ -68,7 +68,7 @@
                 <span>식권</span>
                 <div class="edit-ticket-control">
                     <button type="button" class="edit-ticket-btn" id="editTicketMinus">−</button>
-                    <input type="number" id="editTicketInput" name="meal_ticket_count" value="{{ gift.meal_ticket_count }}" min="0" required readonly>
+                    <input type="text" id="editTicketInput" name="meal_ticket_count" value="{{ gift.meal_ticket_count }}" min="0" inputmode="numeric" autocomplete="off" required readonly>
                     <button type="button" class="edit-ticket-btn" id="editTicketPlus">+</button>
                 </div>
             </div>

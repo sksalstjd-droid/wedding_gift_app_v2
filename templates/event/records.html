@@ -1,5 +1,5 @@
 {% extends "event/layout.html" %}
-{% block title %}{{ event.event_name }} 내역{% endblock %}
+{% block title %}Happy Wedding 내역{% endblock %}
 {% block event_content %}
 <section class="records-page">
     <div class="records-control-card">
@@ -22,8 +22,9 @@
             <span class="records-option-label">필터</span>
             <div class="records-chip-group records-filter-chip-group">
                 <button type="button" class="record-filter-chip active" data-side-filter="all">전체</button>
-                <button type="button" class="record-filter-chip" data-side-filter="a">{{ event.side_a_label }}</button>
-                <button type="button" class="record-filter-chip" data-side-filter="b">{{ event.side_b_label }}</button>
+                {% for side_option in side_options %}
+                    <button type="button" class="record-filter-chip" data-side-filter="{{ side_option.value }}">{{ side_option.label }}</button>
+                {% endfor %}
 
                 <div class="record-relation-dropdown" id="relationFilterDropdown">
                     <button type="button" class="record-relation-toggle" id="relationFilterToggle" aria-expanded="false" aria-controls="relationFilterPanel">
@@ -151,8 +152,11 @@
     const relationAll = "all";
     const relationUnclassified = "__unclassified__";
 
+    const sideOrder = {{ side_order|tojson }};
+
     function getSideOrder(side) {
-        return side === "a" ? 1 : (side === "b" ? 2 : 9);
+        const index = sideOrder.indexOf(side);
+        return index >= 0 ? index + 1 : 9;
     }
     function relationValues() {
         return new Set(Array.from(relationFilterButtons).map((button) => button.dataset.relationFilter));

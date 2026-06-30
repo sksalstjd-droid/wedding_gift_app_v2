@@ -2,16 +2,15 @@
 {% block title %}이벤트 관리{% endblock %}
 {% block header_actions %}
 <form method="post" action="{{ url_for('admin.logout') }}">
-    <button class="ghost-button" type="submit">로그아웃</button>
+    <button class="admin-logout-button" type="submit">로그아웃</button>
 </form>
 {% endblock %}
 {% block content %}
-<section class="page-title-row">
+<section class="page-title-row compact-admin-title">
     <div>
         <h1>이벤트 관리</h1>
-        <p class="muted">이벤트별 입력 링크와 상태를 관리합니다.</p>
     </div>
-    <a class="primary-link" href="{{ url_for('admin.new_event') }}">새 이벤트</a>
+    <a class="new-event-button" href="{{ url_for('admin.new_event') }}">+ 새 이벤트</a>
 </section>
 
 <div class="filter-tabs">
@@ -22,21 +21,24 @@
 
 <div class="admin-event-grid">
     {% for event in events %}
-        <article class="admin-dashboard-card">
-            <div class="admin-card-main">
-                <div>
-                    <strong>{{ event.event_name }}</strong>
-                    <p class="muted">{{ event.created_at|dt }}</p>
-                </div>
+        <article
+            class="admin-dashboard-card clickable-event-card"
+            data-detail-url="{{ url_for('admin.event_detail', event_id=event.id) }}"
+            tabindex="0"
+            role="link"
+            aria-label="{{ event.event_name }} 상세 화면 열기"
+        >
+            <div class="admin-event-card-top">
+                <strong class="admin-event-title">{{ event.event_name }}</strong>
                 <span class="status-badge status-{{ event.status }}">{{ '진행중' if event.status == 'active' else '마감' }}</span>
             </div>
-            <div class="admin-card-actions">
-                <a class="small-button" href="{{ url_for('admin.event_detail', event_id=event.id) }}">상세</a>
+            <div class="admin-event-card-bottom">
+                <p class="admin-event-date">생성일 {{ event.created_at.strftime('%Y.%m.%d') if event.created_at else '-' }}</p>
                 <button
                     type="button"
-                    class="small-button copy-link-button"
-                    data-copy-text="{{ url_for('event.login', event_code=event.event_code, _external=True) }}"
-                >입력 링크 복사</button>
+                    class="copy-link-button compact-copy-button"
+                    data-copy-path="{{ url_for('event.login', event_code=event.event_code) }}"
+                >링크 복사</button>
             </div>
         </article>
     {% else %}
@@ -47,16 +49,65 @@
 
 {% block scripts %}
 <script>
-document.querySelectorAll("[data-copy-text]").forEach((button) => {
-    button.addEventListener("click", async () => {
-        try {
-            await navigator.clipboard.writeText(button.dataset.copyText || "");
-            button.textContent = "복사 완료";
-            setTimeout(() => { button.textContent = "입력 링크 복사"; }, 1400);
-        } catch (error) {
-            window.prompt("입력 링크를 복사해 주세요.", button.dataset.copyText || "");
+function showAdminCopyToast(message) {
+    let toast = document.getElementById("adminCopyToast");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "adminCopyToast";
+        toast.className = "admin-copy-toast";
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toast.dataset.timerId);
+    const timerId = setTimeout(() => toast.classList.remove("show"), 1400);
+    toast.dataset.timerId = timerId;
+}
+
+document.querySelectorAll("[data-detail-url]").forEach((card) => {
+    function openDetail() {
+        window.location.href = card.dataset.detailUrl;
+    }
+    card.addEventListener("click", openDetail);
+    card.addEventListener("keydown", (event) => {
+        if (event.target.closest("button, a, input, textarea, select")) return;
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openDetail();
         }
     });
 });
+
+document.querySelectorAll("[data-copy-path]").forEach((button) => {
+    button.addEventListener("click", async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const copyUrl = `${window.location.origin}${button.dataset.copyPath || ""}`;
+        try {
+            await copyText(copyUrl);
+            showAdminCopyToast("입력 링크를 복사했습니다.");
+        } catch (error) {
+            showAdminCopyToast("링크 복사에 실패했습니다.");
+        }
+    });
+});
+
+async function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+    }
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    textarea.style.top = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand("copy");
+    textarea.remove();
+    if (!ok) throw new Error("copy failed");
+}
 </script>
 {% endblock %}

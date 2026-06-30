@@ -106,6 +106,17 @@ def relation_filter_options(event: Event) -> list[dict[str, str]]:
     return options
 
 
+def side_options(event: Event) -> list[dict[str, str]]:
+    return [
+        {
+            "value": side,
+            "label": event.side_label(side),
+            "icon": "bi-heart-fill" if side == "a" else "bi-heart",
+        }
+        for side in event.ordered_sides()
+    ]
+
+
 @event_bp.route("/login", methods=["GET", "POST"])
 def login(event_code: str):
     event = get_event_or_404(event_code)
@@ -208,9 +219,10 @@ def input_page(event_code: str):
         flash(f"{event.side_label(side)} #{envelope_no} 저장 완료", "success")
         return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side))
 
-    next_side = request.args.get("next_side", "a")
+    ordered_sides = event.ordered_sides()
+    next_side = request.args.get("next_side", ordered_sides[0])
     if next_side not in {"a", "b"}:
-        next_side = "a"
+        next_side = ordered_sides[0]
     next_by_side = {"a": 1, "b": 1}
     next_no = request.args.get("next_no") or "1"
     recent_gifts = active_gifts_query(event).order_by(Gift.created_at.desc(), Gift.id.desc()).limit(5).all()
@@ -222,6 +234,7 @@ def input_page(event_code: str):
         next_no=next_no,
         next_envelope_by_side=next_by_side,
         relation_options=relation_options(event),
+        side_options=side_options(event),
         recent_gifts=recent_gifts,
     )
 
@@ -238,6 +251,8 @@ def records(event_code: str):
         gifts=gifts,
         relation_filter_options=relation_filter_options(event),
         relation_options=relation_options(event),
+        side_options=side_options(event),
+        side_order=event.ordered_sides(),
     )
 
 
@@ -317,6 +332,7 @@ def edit_gift(event_code: str, gift_id: int):
         event=event,
         gift=gift,
         relation_options=relation_options(event),
+        side_options=side_options(event),
         default_relation_options=DEFAULT_RELATIONS,
         custom_relation_categories=RelationshipCategory.query.filter_by(event_id=event.id)
         .order_by(RelationshipCategory.sort_order.asc(), RelationshipCategory.created_at.asc(), RelationshipCategory.id.asc())
@@ -484,7 +500,7 @@ def summary(event_code: str):
     average = total_amount // total_count if total_count else 0
 
     side_stats = []
-    for side in ("a", "b"):
+    for side in event.ordered_sides():
         side_gifts = [gift for gift in gifts if gift.side == side]
         side_stats.append(
             {
@@ -571,7 +587,11 @@ def export(event_code: str):
         return redirect(url_for("event.records", event_code=event_code))
 
     event = get_event_or_404(event_code)
-    gifts = active_gifts_query(event).order_by(Gift.side.asc(), Gift.envelope_no.asc()).all()
+    side_rank = {side: index for index, side in enumerate(event.ordered_sides())}
+    gifts = sorted(
+        active_gifts_query(event).all(),
+        key=lambda gift: (side_rank.get(gift.side, 99), gift.envelope_no, gift.id),
+    )
 
     wb = Workbook()
     wb.calculation.calcMode = "auto"
