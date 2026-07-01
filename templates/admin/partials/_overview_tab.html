@@ -1,0 +1,33 @@
+<section class="form-card link-card admin-overview-panel">
+    <h2>이벤트 정보</h2>
+    <div class="admin-overview-grid">
+        <div class="admin-overview-card overview-wide is-primary">
+            <span>이벤트명</span>
+            <strong>{{ event.event_name }}</strong>
+        </div>
+        <div class="admin-overview-card">
+            <span>상태</span>
+            <strong class="overview-status overview-status-{{ event.status }}">{{ '진행중' if event.status == 'active' else '마감' }}</strong>
+        </div>
+        <div class="admin-overview-card">
+            <span>생성일</span>
+            <strong>{{ event.created_at.strftime('%Y.%m.%d') if event.created_at else '-' }}</strong>
+        </div>
+        <div class="admin-overview-card">
+            <span>신랑</span>
+            <strong>{{ event.groom_name or '-' }}</strong>
+        </div>
+        <div class="admin-overview-card">
+            <span>신부</span>
+            <strong>{{ event.bride_name or '-' }}</strong>
+        </div>
+    </div>
+
+    <div class="admin-overview-actions">
+        <h3>빠른 실행</h3>
+        <div class="admin-action-grid overview-action-grid">
+            <button type="button" class="small-button copy-link-button" data-copy-path="{{ url_for('event.login', event_code=event.event_code) }}">링크 복사</button>
+            <a class="small-button" href="{{ url_for('event.records', event_code=event.event_code) }}">내역 열기</a>
+        </div>
+    </div>
+</section>

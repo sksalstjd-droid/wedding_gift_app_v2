@@ -1,0 +1,54 @@
+<section class="form-card admin-settings-card">
+    <form method="post" action="{{ url_for('admin.edit_event', event_id=event.id) }}" class="admin-settings-form">
+        <h2>기본 정보</h2>
+        <div class="admin-settings-fields">
+            <label class="admin-composite-control admin-inline-control">
+                <span class="admin-control-label">이벤트명</span>
+                <input class="form-input" name="event_name" value="{{ event.event_name }}" required>
+            </label>
+
+            <div class="admin-couple-control">
+                <label class="admin-couple-field">
+                    <span>신랑 이름</span>
+                    <input class="form-input" name="groom_name" value="{{ event.groom_name or '' }}" placeholder="선택 입력">
+                </label>
+                <label class="admin-couple-field">
+                    <span>신부 이름</span>
+                    <input class="form-input" name="bride_name" value="{{ event.bride_name or '' }}" placeholder="선택 입력">
+                </label>
+            </div>
+
+            <div class="admin-composite-control admin-priority-control">
+                <span class="admin-control-label">우선</span>
+                <div class="admin-priority-options">
+                    <label class="admin-priority-option">
+                        <input type="radio" name="side_order" value="groom_first" {% if side_order == 'groom_first' %}checked{% endif %}>
+                        <span>신랑측</span>
+                    </label>
+                    <label class="admin-priority-option">
+                        <input type="radio" name="side_order" value="bride_first" {% if side_order == 'bride_first' %}checked{% endif %}>
+                        <span>신부측</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <button class="primary-button" type="submit">기본 정보 저장</button>
+    </form>
+
+    <div class="admin-settings-divider"></div>
+
+    <form method="post" action="{{ url_for('admin.update_event_pin', event_id=event.id) }}" class="admin-settings-form admin-pin-form" autocomplete="off">
+        <h2>PIN 변경</h2>
+        <div class="admin-pin-controls">
+            <label class="admin-composite-control admin-inline-control admin-pin-control">
+                <span class="admin-control-label">새 PIN</span>
+                <input class="form-input" name="input_pin" type="password" inputmode="numeric" autocomplete="off" required>
+            </label>
+            <label class="admin-composite-control admin-inline-control admin-pin-control">
+                <span class="admin-control-label">PIN 확인</span>
+                <input class="form-input" name="input_pin_confirm" type="password" inputmode="numeric" autocomplete="off" required>
+            </label>
+        </div>
+        <button class="small-button admin-secondary-button" type="submit">PIN 변경</button>
+    </form>
+</section>

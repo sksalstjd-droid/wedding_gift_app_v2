@@ -1,0 +1,16 @@
+<section class="form-card">
+    <h2>활동 기록</h2>
+    {% if log_rows %}
+        <div class="admin-log-list">
+            {% for row in log_rows %}
+                <div class="admin-log-row readable-log-row">
+                    <span>{{ row.time|dt }} · {{ row.actor }}</span>
+                    <strong>{{ row.action }}</strong>
+                    <em>{{ row.detail }}</em>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">표시할 로그가 없습니다.</p>
+    {% endif %}
+</section>

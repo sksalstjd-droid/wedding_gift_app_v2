@@ -1,0 +1,110 @@
+<div class="summary-page admin-stats-page">
+    <section class="summary-section">
+        <h1 class="summary-page-title">전체 현황</h1>
+        <div class="summary-core-grid">
+            <article class="summary-core-card summary-core-card-primary">
+                <div class="summary-core-label"><span>총 축의금</span></div>
+                <strong>{{ stats.amount|money }}</strong>
+            </article>
+            <article class="summary-core-card">
+                <div class="summary-core-label"><span>입력 건수</span></div>
+                <strong>{{ stats.count }}건</strong>
+            </article>
+            <article class="summary-core-card">
+                <div class="summary-core-label"><span>총 식권</span></div>
+                <strong>{{ stats.tickets }}장</strong>
+            </article>
+            <article class="summary-core-card">
+                <div class="summary-core-label"><span>평균 금액</span></div>
+                <strong>{{ stats.average|money }}</strong>
+            </article>
+        </div>
+    </section>
+
+    <section class="summary-section">
+        <h2 class="summary-section-title">세부 통계</h2>
+        <div class="summary-stat-list">
+            <article class="summary-stat-item" data-summary-item>
+                <button type="button" class="summary-stat-card" data-summary-toggle aria-expanded="false">
+                    <span class="summary-stat-text"><strong>관계별 통계</strong><span>관계 기준 집계</span></span>
+                    <span class="summary-stat-arrow" aria-hidden="true">›</span>
+                </button>
+                <div class="summary-detail-panel" data-summary-panel hidden>
+                    {% if stats.relation_stats %}
+                        <div class="summary-mini-table">
+                            <div class="summary-table-head"><span>관계</span><span>건수</span><span>금액</span><span>식권</span></div>
+                            {% for row in stats.relation_stats %}
+                                <div class="summary-table-row">
+                                    <span class="summary-table-label">{{ row.name }}</span>
+                                    <span>{{ row.count }}건</span>
+                                    <span>{{ row.amount|money }}</span>
+                                    <span>{{ row.tickets }}장</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="summary-empty-text">아직 표시할 통계가 없습니다.</p>
+                    {% endif %}
+                </div>
+            </article>
+
+            <article class="summary-stat-item" data-summary-item>
+                <button type="button" class="summary-stat-card" data-summary-toggle aria-expanded="false">
+                    <span class="summary-stat-text"><strong>금액별 통계</strong><span>금액 단위별 건수</span></span>
+                    <span class="summary-stat-arrow" aria-hidden="true">›</span>
+                </button>
+                <div class="summary-detail-panel" data-summary-panel hidden>
+                    <div class="summary-bar-list">
+                        {% for bucket in stats.amount_buckets %}
+                            <div class="summary-bar-row">
+                                <div class="summary-bar-meta"><span>{{ bucket.label }}</span><strong>{{ bucket.count }}건</strong></div>
+                                <div class="summary-bar-track" aria-hidden="true"><span class="summary-bar-fill" data-percent="{{ bucket.percent }}"></span></div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </article>
+
+            <article class="summary-stat-item" data-summary-item>
+                <button type="button" class="summary-stat-card" data-summary-toggle aria-expanded="false">
+                    <span class="summary-stat-text"><strong>식권 통계</strong><span>식권 수량별 건수</span></span>
+                    <span class="summary-stat-arrow" aria-hidden="true">›</span>
+                </button>
+                <div class="summary-detail-panel" data-summary-panel hidden>
+                    {% if stats.ticket_stats %}
+                        <div class="summary-bar-list">
+                            {% for row in stats.ticket_stats %}
+                                <div class="summary-bar-row">
+                                    <div class="summary-bar-meta"><span>{{ row.label }}</span><strong>{{ row.count }}건</strong></div>
+                                    <div class="summary-bar-track" aria-hidden="true"><span class="summary-bar-fill" data-percent="{{ row.percent }}"></span></div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="summary-empty-text">아직 표시할 통계가 없습니다.</p>
+                    {% endif %}
+                </div>
+            </article>
+
+            <article class="summary-stat-item" data-summary-item>
+                <button type="button" class="summary-stat-card" data-summary-toggle aria-expanded="false">
+                    <span class="summary-stat-text"><strong>접수 구분 통계</strong><span>{{ stats.side_stats[0].label }} / {{ stats.side_stats[1].label }} 기준 집계</span></span>
+                    <span class="summary-stat-arrow" aria-hidden="true">›</span>
+                </button>
+                <div class="summary-detail-panel" data-summary-panel hidden>
+                    <div class="summary-mini-table summary-side-table">
+                        <div class="summary-table-head"><span>구분</span><span>건수</span><span>금액</span><span>식권</span></div>
+                        {% for row in stats.side_stats %}
+                            <div class="summary-table-row">
+                                <span class="summary-table-label">{{ row.label }}</span>
+                                <span>{{ row.count }}건</span>
+                                <span>{{ row.amount|money }}</span>
+                                <span>{{ row.tickets }}장</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+</div>

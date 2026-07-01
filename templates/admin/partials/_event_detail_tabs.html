@@ -1,0 +1,7 @@
+<nav class="admin-tabs">
+    <a class="{{ 'active' if tab == 'overview' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='overview') }}">개요</a>
+    <a class="{{ 'active' if tab == 'settings' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='settings') }}">설정</a>
+    <a class="{{ 'active' if tab == 'stats' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='stats') }}">통계</a>
+    <a class="{{ 'active' if tab == 'logs' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='logs') }}">로그</a>
+    <a class="{{ 'active' if tab == 'status' else '' }}" href="{{ url_for('admin.event_detail', event_id=event.id, tab='status') }}">상태</a>
+</nav>

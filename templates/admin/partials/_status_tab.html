@@ -1,0 +1,56 @@
+<section class="form-card admin-status-card">
+    <div class="admin-status-section">
+        <h2>현재 상태</h2>
+        <div class="admin-status-controls">
+            <div class="admin-composite-control admin-status-control">
+                <span class="admin-control-label">상태</span>
+                <strong class="admin-status-value {{ 'is-active' if event.status == 'active' else 'is-archived' }}">
+                    {{ '진행중' if event.status == 'active' else '입력 마감' }}
+                </strong>
+            </div>
+            <div class="admin-composite-control admin-status-control">
+                <span class="admin-control-label">설명</span>
+                <strong class="admin-status-desc">
+                    {{ '입력, 수정, 삭제 가능' if event.status == 'active' else '내역, 통계, 엑셀 가능' }}
+                </strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-settings-divider"></div>
+
+    <div class="admin-status-section">
+        <h2>입력 마감</h2>
+        {% if event.status == 'archived' %}
+            <form class="admin-status-form" method="post" action="{{ url_for('admin.unarchive_event', event_id=event.id) }}">
+                <button class="primary-button" type="submit">마감 해제</button>
+            </form>
+        {% else %}
+            <form class="admin-status-form" method="post" action="{{ url_for('admin.archive_event', event_id=event.id) }}" data-app-confirm data-confirm-danger="1" data-confirm-title="입력을 마감할까요?" data-confirm-message="입력자는 조회만 가능해집니다." data-confirm-text="마감">
+                <div class="admin-composite-control admin-inline-control admin-status-input">
+                    <label class="admin-control-label" for="archiveConfirmName">이벤트명</label>
+                    <input id="archiveConfirmName" class="form-input" name="confirm_event_name" placeholder="{{ event.event_name }}" required>
+                </div>
+                <button class="admin-status-close-button" type="submit">입력 마감</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="admin-settings-divider admin-danger-divider"></div>
+
+    <div class="admin-status-section admin-delete-section hard-delete-zone">
+        <h2>이벤트 삭제</h2>
+        <p class="muted">이 작업은 복구할 수 없습니다.</p>
+        <form class="admin-status-form" method="post" action="{{ url_for('admin.hard_delete_event', event_id=event.id) }}" data-app-confirm data-confirm-danger="1" data-confirm-title="이벤트를 완전히 삭제할까요?" data-confirm-message="삭제 후 복구할 수 없습니다." data-confirm-text="완전 삭제">
+            <div class="admin-composite-control admin-inline-control admin-status-input">
+                <label class="admin-control-label" for="deleteConfirmName">이벤트명</label>
+                <input id="deleteConfirmName" class="form-input" name="confirm_event_name" placeholder="{{ event.event_name }}" required>
+            </div>
+            <div class="admin-composite-control admin-inline-control admin-status-input">
+                <label class="admin-control-label" for="deleteAdminPassword">비밀번호</label>
+                <input id="deleteAdminPassword" class="form-input" type="password" name="admin_password" autocomplete="current-password" required>
+            </div>
+            <button class="danger-button" type="submit">이벤트 완전 삭제</button>
+        </form>
+    </div>
+</section>
