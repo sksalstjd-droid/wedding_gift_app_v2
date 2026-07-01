@@ -660,16 +660,14 @@
 .admin-info-list,
 .admin-mini-list,
 .admin-mini-table,
-.admin-stat-list,
-.admin-log-list {
+.admin-stat-list {
     display: grid;
     gap: 8px;
 }
 
 .admin-info-list > div,
 .admin-stat-list > div,
-.admin-mini-table > div,
-.admin-log-row {
+.admin-mini-table > div {
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: #fff;
@@ -677,7 +675,6 @@
 }
 
 .admin-info-list span,
-.admin-log-row span,
 .admin-mini-table span,
 .admin-stat-list span {
     color: var(--muted);
@@ -697,19 +694,67 @@
     gap: 4px;
 }
 
-.admin-log-row {
+.admin-log-card {
     display: grid;
-    grid-template-columns: minmax(116px, auto) minmax(58px, auto) minmax(96px, 1fr);
-    gap: 6px 10px;
-    align-items: center;
+    gap: 12px;
 }
 
-.admin-log-row em {
-    grid-column: 1 / -1;
+.admin-log-list {
+    display: grid;
+    gap: 0;
+}
+
+.admin-log-date {
+    margin: 12px 0 3px;
     color: var(--muted);
     font-size: 12px;
-    font-style: normal;
-    font-weight: 750;
+    font-weight: 900;
+}
+
+.admin-log-date:first-child {
+    margin-top: 0;
+}
+
+.admin-log-row {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-log-row:last-child {
+    border-bottom: 0;
+}
+
+.admin-log-row-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.admin-log-row-main span:first-child {
+    min-width: 0;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+}
+
+.admin-log-chip {
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 7px;
+    background: #fff;
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.admin-log-summary {
+    margin-top: 4px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 850;
+    line-height: 1.35;
 }
 
 .admin-preview-card {

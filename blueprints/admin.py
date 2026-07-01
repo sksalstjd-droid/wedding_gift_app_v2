@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -16,6 +17,8 @@ from services.event_codes import generate_event_code
 from services.security import hash_secret, is_safe_next_url, require_system_admin
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+KST = ZoneInfo("Asia/Seoul")
 
 def current_side_order(event: Event) -> str:
     return event.side_order if event.side_order in {"bride_first", "groom_first"} else "bride_first"
@@ -114,16 +117,61 @@ LOG_ACTION_LABELS = {
 }
 
 
+LOG_ACTION_SHORT_LABELS = {
+    "gift_create": "입력",
+    "gift_update": "수정",
+    "gift_delete": "삭제",
+    "event_reset": "초기화",
+    "event_archive": "마감",
+    "event_unarchive": "해제",
+    "event_pin_update": "PIN",
+    "event_update": "설정",
+    "event_create": "생성",
+    "relationship_category_delete": "관계",
+}
+
+
+def to_kst(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(KST)
+
+
+def audit_actor_label(log: AuditLog) -> str:
+    if log.actor_type == "system_admin" or log.actor_name == "system_admin":
+        return "관리자"
+    return log.actor_name or "관리자"
+
+
 def log_view_rows(logs: list[AuditLog]) -> list[dict]:
-    return [
-        {
-            "time": log.created_at,
-            "actor": log.actor_name or "system_admin",
-            "action": LOG_ACTION_LABELS.get(log.action, log.action),
-            "detail": log.summary or log.detail or "",
-        }
-        for log in logs
-    ]
+    rows = []
+    for log in logs:
+        log_time = to_kst(log.created_at)
+        action_label = LOG_ACTION_LABELS.get(log.action, log.action)
+        rows.append(
+            {
+                "date_label": log_time.strftime("%Y.%m.%d") if log_time else "",
+                "time_label": log_time.strftime("%H:%M") if log_time else "",
+                "actor": audit_actor_label(log),
+                "action": log.action,
+                "action_label": action_label,
+                "action_short": LOG_ACTION_SHORT_LABELS.get(log.action, action_label),
+                "category": log.category or "",
+                "summary": log.summary or log.detail or "",
+            }
+        )
+    return rows
+
+
+def log_view_groups(logs: list[AuditLog]) -> list[dict]:
+    groups: list[dict] = []
+    for row in log_view_rows(logs):
+        if not groups or groups[-1]["date_label"] != row["date_label"]:
+            groups.append({"date_label": row["date_label"], "rows": []})
+        groups[-1]["rows"].append(row)
+    return groups
 
 
 @admin_bp.route("/login", methods=["GET", "POST"])
@@ -230,6 +278,7 @@ def event_detail(event_id: int):
         recent_gifts=recent_gifts,
         recent_logs=recent_logs,
         log_rows=log_view_rows(recent_logs),
+        log_groups=log_view_groups(recent_logs),
         side_order=current_side_order(event),
     )
 

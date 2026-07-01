@@ -1,13 +1,20 @@
-<section class="form-card">
+<section class="form-card admin-log-card">
     <h2>활동 기록</h2>
-    {% if log_rows %}
+    {% if log_groups %}
         <div class="admin-log-list">
-            {% for row in log_rows %}
-                <div class="admin-log-row readable-log-row">
-                    <span>{{ row.time|dt }} · {{ row.actor }}</span>
-                    <strong>{{ row.action }}</strong>
-                    <em>{{ row.detail }}</em>
-                </div>
+            {% for group in log_groups %}
+                <div class="admin-log-date">{{ group.date_label }}</div>
+                {% for row in group.rows %}
+                    <div class="admin-log-row" data-category="{{ row.category }}" data-action="{{ row.action }}">
+                        <div class="admin-log-row-main">
+                            <span>{{ row.time_label }} · {{ row.actor }}</span>
+                            <span class="admin-log-chip">{{ row.action_short }}</span>
+                        </div>
+                        {% if row.summary %}
+                            <div class="admin-log-summary">{{ row.summary }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
             {% endfor %}
         </div>
     {% else %}

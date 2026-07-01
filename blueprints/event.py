@@ -212,10 +212,9 @@ def input_page(event_code: str):
             save_custom_relation(event, relation)
             db.session.flush()
             record_gift_created(
-                event_id=event.id,
-                gift_id=gift.id,
+                event=event,
+                gift=gift,
                 actor_name=inputter_name,
-                detail=f"{side} #{envelope_no} {name}",
             )
             db.session.commit()
         except IntegrityError:
@@ -416,14 +415,13 @@ def delete_gift(event_code: str, gift_id: int):
         return archived_response
     gift = Gift.query.filter_by(id=gift_id, event_id=event.id).filter(Gift.deleted_at.is_(None)).first_or_404()
     inputter_name = get_inputter_name(event_code)
+    record_gift_deleted(
+        event=event,
+        gift=gift,
+        actor_name=inputter_name,
+    )
     gift.deleted_at = utc_now()
     gift.deleted_by_name = inputter_name
-    record_gift_deleted(
-        event_id=event.id,
-        gift_id=gift.id,
-        actor_name=inputter_name,
-        detail=f"{gift.side} #{gift.envelope_no} {gift.name}",
-    )
     db.session.commit()
     flash("삭제했습니다.", "success")
     return_url = request.form.get("return_url")
