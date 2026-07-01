@@ -4,7 +4,14 @@ from flask import Blueprint, flash, redirect, render_template, request, session,
 from werkzeug.security import check_password_hash
 
 from extensions import db
-from models import AdminUser, AuditLog, Event, Gift, RelationshipCategory, log_action, utc_now
+from models import AdminUser, AuditLog, Event, Gift, RelationshipCategory, utc_now
+from services.audit import (
+    record_event_archived,
+    record_event_created,
+    record_event_pin_changed,
+    record_event_unarchived,
+    record_event_updated,
+)
 from services.event_codes import generate_event_code
 from services.security import hash_secret, is_safe_next_url, require_system_admin
 
@@ -186,13 +193,7 @@ def new_event():
         )
         db.session.add(event)
         db.session.flush()
-        log_action(
-            event_id=event.id,
-            actor_type="system_admin",
-            actor_name="system_admin",
-            action="event_create",
-            detail=f"event_code={event.event_code}",
-        )
+        record_event_created(event_id=event.id, event_code=event.event_code)
         db.session.commit()
         flash("이벤트가 생성되었습니다.", "success")
         return redirect(url_for("admin.event_detail", event_id=event.id))
@@ -250,12 +251,7 @@ def edit_event(event_id: int):
         event.bride_name = bride_name or None
         event.side_order = normalize_side_order(request.form.get("side_order"))
         event.updated_at = utc_now()
-        log_action(
-            event_id=event.id,
-            actor_type="system_admin",
-            actor_name="system_admin",
-            action="event_update",
-        )
+        record_event_updated(event_id=event.id)
         db.session.commit()
         flash("이벤트 설정을 저장했습니다.", "success")
         return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
@@ -277,13 +273,7 @@ def update_event_pin(event_id: int):
 
     event.input_pin_hash = hash_secret(input_pin)
     event.updated_at = utc_now()
-    log_action(
-        event_id=event.id,
-        actor_type="system_admin",
-        actor_name="system_admin",
-        action="event_pin_update",
-        detail="입력 PIN 변경",
-    )
+    record_event_pin_changed(event_id=event.id)
     db.session.commit()
     flash("입력 PIN을 변경했습니다.", "success")
     return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
@@ -299,12 +289,7 @@ def archive_event(event_id: int):
         return redirect(url_for("admin.event_detail", event_id=event.id, tab="status"))
     event.status = "archived"
     event.archived_at = utc_now()
-    log_action(
-        event_id=event.id,
-        actor_type="system_admin",
-        actor_name="system_admin",
-        action="event_archive",
-    )
+    record_event_archived(event_id=event.id)
     db.session.commit()
     flash("이벤트를 보관 처리했습니다.", "success")
     return redirect(url_for("admin.event_detail", event_id=event.id, tab="status"))
@@ -317,12 +302,7 @@ def unarchive_event(event_id: int):
     event.status = "active"
     event.archived_at = None
     event.updated_at = utc_now()
-    log_action(
-        event_id=event.id,
-        actor_type="system_admin",
-        actor_name="system_admin",
-        action="event_unarchive",
-    )
+    record_event_unarchived(event_id=event.id)
     db.session.commit()
     flash("입력 마감을 해제했습니다.", "success")
     return redirect(url_for("admin.event_detail", event_id=event.id, tab="status"))

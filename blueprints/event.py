@@ -6,7 +6,15 @@ from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 
 from extensions import db
-from models import Event, Gift, RelationshipCategory, log_action, utc_now
+from models import Event, Gift, RelationshipCategory, utc_now
+from services.audit import (
+    record_event_archived,
+    record_event_reset,
+    record_gift_created,
+    record_gift_deleted,
+    record_gift_updated,
+    record_relationship_category_deleted,
+)
 from services.security import (
     clear_event_auth,
     get_inputter_name,
@@ -203,11 +211,10 @@ def input_page(event_code: str):
         try:
             save_custom_relation(event, relation)
             db.session.flush()
-            log_action(
+            record_gift_created(
                 event_id=event.id,
                 gift_id=gift.id,
                 actor_name=inputter_name,
-                action="gift_create",
                 detail=f"{side} #{envelope_no} {name}",
             )
             db.session.commit()
@@ -308,11 +315,10 @@ def edit_gift(event_code: str, gift_id: int):
         gift.updated_by_name = inputter_name
         gift.updated_at = utc_now()
         save_custom_relation(event, gift.relation)
-        log_action(
+        record_gift_updated(
             event_id=event.id,
             gift_id=gift.id,
             actor_name=inputter_name,
-            action="gift_update",
             detail=f"{side} #{envelope_no} {name}",
         )
         try:
@@ -362,10 +368,9 @@ def reset_event_data(event_code: str):
         gift.updated_at = now
 
     RelationshipCategory.query.filter_by(event_id=event.id).delete(synchronize_session=False)
-    log_action(
+    record_event_reset(
         event_id=event.id,
         actor_name=inputter_name,
-        action="event_reset",
         detail=f"soft_deleted_gifts={len(active_gifts)}; cleared_relationship_categories=true",
     )
     db.session.commit()
@@ -391,10 +396,10 @@ def archive_event(event_code: str):
     event.status = "archived"
     event.archived_at = now
     event.updated_at = now
-    log_action(
+    record_event_archived(
         event_id=event.id,
         actor_name=inputter_name,
-        action="event_archive",
+        actor_type="inputter",
         detail="archived_by_inputter",
     )
     db.session.commit()
@@ -413,11 +418,10 @@ def delete_gift(event_code: str, gift_id: int):
     inputter_name = get_inputter_name(event_code)
     gift.deleted_at = utc_now()
     gift.deleted_by_name = inputter_name
-    log_action(
+    record_gift_deleted(
         event_id=event.id,
         gift_id=gift.id,
         actor_name=inputter_name,
-        action="gift_delete",
         detail=f"{gift.side} #{gift.envelope_no} {gift.name}",
     )
     db.session.commit()
@@ -479,10 +483,9 @@ def delete_relationship_category(event_code: str, category_id: int):
         ), 409
 
     db.session.delete(category)
-    log_action(
+    record_relationship_category_deleted(
         event_id=event.id,
         actor_name=get_inputter_name(event_code),
-        action="relationship_category_delete",
         detail=category.name,
     )
     db.session.commit()
