@@ -6,6 +6,9 @@
     <title>{% block title %}축의금 정리 v2{% endblock %}</title>
     <link rel="icon" href="{{ url_for('static', filename='images/diamond-ring.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% if request.blueprint == 'admin' %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    {% endif %}
     {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
