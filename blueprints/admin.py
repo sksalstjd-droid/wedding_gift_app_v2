@@ -150,6 +150,10 @@ def log_view_rows(logs: list[AuditLog]) -> list[dict]:
     for log in logs:
         log_time = to_kst(log.created_at)
         action_label = LOG_ACTION_LABELS.get(log.action, log.action)
+        details = log.details_json or {}
+        changes = details.get("changes") if isinstance(details, dict) else []
+        if not isinstance(changes, list):
+            changes = []
         rows.append(
             {
                 "date_label": log_time.strftime("%Y.%m.%d") if log_time else "",
@@ -158,8 +162,11 @@ def log_view_rows(logs: list[AuditLog]) -> list[dict]:
                 "action": log.action,
                 "action_label": action_label,
                 "action_short": LOG_ACTION_SHORT_LABELS.get(log.action, action_label),
+                "action_class": log.action.replace("_", "-"),
                 "category": log.category or "",
                 "summary": log.summary or log.detail or "",
+                "changes": changes,
+                "has_changes": bool(changes),
             }
         )
     return rows

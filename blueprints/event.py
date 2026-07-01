@@ -8,6 +8,8 @@ from sqlalchemy.exc import IntegrityError
 from extensions import db
 from models import Event, Gift, RelationshipCategory, utc_now
 from services.audit import (
+    build_gift_update_changes,
+    gift_update_values,
     record_event_archived,
     record_event_reset,
     record_gift_created,
@@ -302,6 +304,7 @@ def edit_gift(event_code: str, gift_id: int):
             flash(f"이미 입력된 봉투번호입니다. {event.side_label(side)} #{envelope_no}은 이미 등록되어 있어요. 번호를 확인해 주세요.", "error")
             return redirect(request.url)
 
+        before_values = gift_update_values(gift)
         gift.side = side
         gift.envelope_no = envelope_no
         gift.name = name
@@ -314,12 +317,14 @@ def edit_gift(event_code: str, gift_id: int):
         gift.updated_by_name = inputter_name
         gift.updated_at = utc_now()
         save_custom_relation(event, gift.relation)
-        record_gift_updated(
-            event_id=event.id,
-            gift_id=gift.id,
-            actor_name=inputter_name,
-            detail=f"{side} #{envelope_no} {name}",
-        )
+        changes = build_gift_update_changes(before_values, gift_update_values(gift), event)
+        if changes:
+            record_gift_updated(
+                event=event,
+                gift=gift,
+                actor_name=inputter_name,
+                changes=changes,
+            )
         try:
             db.session.commit()
         except IntegrityError:

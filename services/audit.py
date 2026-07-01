@@ -70,6 +70,83 @@ def gift_delete_summary(snapshot: dict) -> str:
     )
 
 
+def format_envelope_for_audit(envelope_no: int | None) -> str:
+    return f"#{envelope_no}" if envelope_no is not None else "#-"
+
+
+def format_envelope_change_value(envelope_no: int | None) -> str:
+    return str(envelope_no) if envelope_no is not None else "-"
+
+
+def format_relationship_for_audit(value: str | None) -> str:
+    return (value or "").strip() or "미분류"
+
+
+def memo_state(value: str | None) -> str:
+    return "있음" if (value or "").strip() else "없음"
+
+
+def side_change_value(side: str | None, event) -> str:
+    return short_side_label(event.side_label(side or "a"))
+
+
+def gift_update_values(gift) -> dict:
+    return {
+        "side": gift.side,
+        "envelope_no": gift.envelope_no,
+        "name": gift.name,
+        "amount": gift.amount,
+        "meal_ticket_count": gift.meal_ticket_count,
+        "relationship": gift.relation,
+        "memo": gift.memo,
+    }
+
+
+def build_gift_update_changes(before: dict, after: dict, event) -> list[dict]:
+    field_specs = [
+        ("side", "측", lambda value: side_change_value(value, event)),
+        ("envelope_no", "봉투", format_envelope_change_value),
+        ("name", "이름", lambda value: value or "-"),
+        ("amount", "금액", format_amount_for_audit),
+        ("meal_ticket_count", "식권", lambda value: str(value if value is not None else 0)),
+        ("relationship", "관계", format_relationship_for_audit),
+    ]
+    changes = []
+    for key, label, formatter in field_specs:
+        if before.get(key) != after.get(key):
+            changes.append(
+                {
+                    "field": label,
+                    "from": formatter(before.get(key)),
+                    "to": formatter(after.get(key)),
+                }
+            )
+
+    before_memo = before.get("memo") or ""
+    after_memo = after.get("memo") or ""
+    if before_memo != after_memo:
+        before_state = memo_state(before_memo)
+        after_state = memo_state(after_memo)
+        if before_state == "있음" and after_state == "있음":
+            before_state = "변경 전"
+            after_state = "변경 후"
+        changes.append({"field": "메모", "from": before_state, "to": after_state})
+
+    return changes
+
+
+def build_gift_update_target(values: dict, event) -> str:
+    side_short = side_change_value(values.get("side"), event)
+    envelope = format_envelope_for_audit(values.get("envelope_no"))
+    name = values.get("name") or "-"
+    return f"{side_short} {envelope} · {name}"
+
+
+def gift_update_summary(target: str, changes: list[dict]) -> str:
+    changed_fields = "/".join(change["field"] for change in changes)
+    return f"{target} · {changed_fields}"
+
+
 def record_audit(
     *,
     event_id: int | None,
@@ -175,18 +252,28 @@ def record_gift_created(
 
 def record_gift_updated(
     *,
-    event_id: int,
-    gift_id: int,
+    event,
+    gift,
     actor_name: str | None,
-    detail: str,
+    changes: list[dict],
 ) -> None:
+    after = gift_update_values(gift)
+    target = build_gift_update_target(after, event)
     record_audit(
-        event_id=event_id,
-        gift_id=gift_id,
+        event_id=event.id,
+        gift_id=gift.id,
         actor_name=actor_name,
         action="gift_update",
-        detail=detail,
+        detail=f"{gift.side} #{gift.envelope_no} {gift.name}",
         category="gift",
+        summary=gift_update_summary(target, changes),
+        details_json={
+            "target": target,
+            "target_side": side_key_for_audit(gift.side),
+            "target_envelope_no": gift.envelope_no,
+            "target_name": gift.name,
+            "changes": changes,
+        },
     )
 
 

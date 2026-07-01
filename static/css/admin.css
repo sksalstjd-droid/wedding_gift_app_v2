@@ -705,7 +705,7 @@
 }
 
 .admin-log-date {
-    margin: 12px 0 3px;
+    margin: 14px 0 4px;
     color: var(--muted);
     font-size: 12px;
     font-weight: 900;
@@ -716,8 +716,12 @@
 }
 
 .admin-log-row {
-    padding: 9px 0;
+    padding: 11px 0;
     border-bottom: 1px solid var(--line);
+}
+
+.admin-log-row.is-expandable {
+    cursor: pointer;
 }
 
 .admin-log-row:last-child {
@@ -735,26 +739,129 @@
     min-width: 0;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 850;
+    font-weight: 700;
 }
 
 .admin-log-chip {
+    display: inline-flex;
     flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 42px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    padding: 2px 7px;
-    background: #fff;
-    color: var(--primary-dark);
+    padding: 3px 8px;
+    background: #faf7f7;
+    color: var(--muted);
     font-size: 11px;
     font-weight: 900;
+    line-height: 1.1;
+}
+
+.admin-log-chip.is-toggle-chip {
+    min-width: 48px;
+}
+
+.admin-log-chip-gift-create {
+    border-color: #cbe7d8;
+    background: #f0fbf5;
+    color: #23764b;
+}
+
+.admin-log-chip-gift-update {
+    border-color: #efd6a5;
+    background: #fff8e8;
+    color: #9a6415;
+}
+
+.admin-log-chip-gift-delete,
+.admin-log-chip-event-reset {
+    border-color: #f2b5bf;
+    background: #fff1f3;
+    color: #c33f54;
+}
+
+.admin-log-chip-event-archive,
+.admin-log-chip-event-unarchive,
+.admin-log-chip-event-pin-update,
+.admin-log-chip-event-update,
+.admin-log-chip-event-create {
+    border-color: var(--line);
+    background: #faf7f7;
+    color: var(--muted);
+}
+
+.admin-log-chip-relationship-category-delete {
+    border-color: #ded5ea;
+    background: #f8f4fb;
+    color: #7d5d96;
+}
+
+.admin-log-row-actions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-log-chip-arrow {
+    color: currentColor;
+    font-size: 10px;
+    line-height: 1;
+    opacity: 0.78;
 }
 
 .admin-log-summary {
-    margin-top: 4px;
+    margin-top: 5px;
     color: var(--text);
     font-size: 14px;
-    font-weight: 850;
+    font-weight: 900;
     line-height: 1.35;
+}
+
+.admin-log-changes {
+    margin-top: 8px;
+    border-left: 2px solid rgba(120, 80, 80, 0.14);
+    padding-left: 10px;
+}
+
+.admin-log-change-line {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.55;
+}
+
+.admin-log-change-line + .admin-log-change-line {
+    margin-top: 2px;
+}
+
+.admin-log-change-field {
+    flex: 0 0 auto;
+    min-width: 42px;
+    color: var(--text);
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.admin-log-change-from {
+    color: var(--muted);
+    font-weight: 650;
+}
+
+.admin-log-change-arrow {
+    color: var(--muted);
+    opacity: 0.65;
+}
+
+.admin-log-change-to {
+    min-width: 0;
+    color: var(--text);
+    font-weight: 750;
 }
 
 .admin-preview-card {

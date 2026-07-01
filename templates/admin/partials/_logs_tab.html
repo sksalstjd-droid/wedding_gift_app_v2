@@ -5,13 +5,32 @@
             {% for group in log_groups %}
                 <div class="admin-log-date">{{ group.date_label }}</div>
                 {% for row in group.rows %}
-                    <div class="admin-log-row" data-category="{{ row.category }}" data-action="{{ row.action }}">
+                    <div
+                        class="admin-log-row{% if row.has_changes %} is-expandable{% endif %}"
+                        data-category="{{ row.category }}"
+                        data-action="{{ row.action }}"
+                        {% if row.has_changes %}data-log-row aria-expanded="false"{% endif %}
+                    >
                         <div class="admin-log-row-main">
                             <span>{{ row.time_label }} · {{ row.actor }}</span>
-                            <span class="admin-log-chip">{{ row.action_short }}</span>
+                            <span class="admin-log-row-actions">
+                                <span class="admin-log-chip admin-log-chip-{{ row.action_class }}{% if row.has_changes %} is-toggle-chip{% endif %}">{{ row.action_short }}{% if row.has_changes %}<span class="admin-log-chip-arrow" aria-hidden="true">▾</span>{% endif %}</span>
+                            </span>
                         </div>
                         {% if row.summary %}
                             <div class="admin-log-summary">{{ row.summary }}</div>
+                        {% endif %}
+                        {% if row.has_changes %}
+                            <div class="admin-log-changes" hidden>
+                                {% for change in row.changes %}
+                                    <div class="admin-log-change-line">
+                                        <span class="admin-log-change-field">[{{ change.field or "변경" }}]</span>
+                                        <span class="admin-log-change-from">{{ change.from or "-" }}</span>
+                                        <span class="admin-log-change-arrow">→</span>
+                                        <span class="admin-log-change-to">{{ change.to or "-" }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
                         {% endif %}
                     </div>
                 {% endfor %}
