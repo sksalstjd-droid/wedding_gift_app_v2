@@ -18,6 +18,9 @@ def record_audit(
     actor_name: str | None = None,
     gift_id: int | None = None,
     detail: str | None = None,
+    category: str | None = None,
+    summary: str | None = None,
+    details_json: dict | None = None,
 ) -> None:
     log_action(
         event_id=event_id,
@@ -26,6 +29,9 @@ def record_audit(
         actor_name=actor_name,
         action=action,
         detail=detail,
+        category=category,
+        summary=summary,
+        details_json=details_json,
     )
 
 
@@ -36,6 +42,7 @@ def record_event_created(*, event_id: int, event_code: str) -> None:
         actor_name=SYSTEM_ADMIN,
         action="event_create",
         detail=f"event_code={event_code}",
+        category="event",
     )
 
 
@@ -45,6 +52,7 @@ def record_event_updated(*, event_id: int) -> None:
         actor_type=SYSTEM_ADMIN,
         actor_name=SYSTEM_ADMIN,
         action="event_update",
+        category="event",
     )
 
 
@@ -55,6 +63,7 @@ def record_event_pin_changed(*, event_id: int) -> None:
         actor_name=SYSTEM_ADMIN,
         action="event_pin_update",
         detail="입력 PIN 변경",
+        category="pin",
     )
 
 
@@ -71,6 +80,7 @@ def record_event_archived(
         actor_name=actor_name,
         action="event_archive",
         detail=detail,
+        category="status",
     )
 
 
@@ -80,6 +90,7 @@ def record_event_unarchived(*, event_id: int) -> None:
         actor_type=SYSTEM_ADMIN,
         actor_name=SYSTEM_ADMIN,
         action="event_unarchive",
+        category="status",
     )
 
 
@@ -96,6 +107,7 @@ def record_gift_created(
         actor_name=actor_name,
         action="gift_create",
         detail=detail,
+        category="gift",
     )
 
 
@@ -112,6 +124,7 @@ def record_gift_updated(
         actor_name=actor_name,
         action="gift_update",
         detail=detail,
+        category="gift",
     )
 
 
@@ -128,6 +141,7 @@ def record_gift_deleted(
         actor_name=actor_name,
         action="gift_delete",
         detail=detail,
+        category="gift",
     )
 
 
@@ -137,6 +151,7 @@ def record_event_reset(*, event_id: int, actor_name: str | None, detail: str) ->
         actor_name=actor_name,
         action="event_reset",
         detail=detail,
+        category="gift",
     )
 
 
@@ -151,4 +166,5 @@ def record_relationship_category_deleted(
         actor_name=actor_name,
         action="relationship_category_delete",
         detail=detail,
+        category="relationship",
     )

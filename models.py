@@ -114,6 +114,9 @@ class AuditLog(db.Model):
     actor_name = db.Column(db.String(80), nullable=True)
     action = db.Column(db.String(50), nullable=False)
     detail = db.Column(db.Text, nullable=True)
+    category = db.Column(db.String(30), nullable=True)
+    summary = db.Column(db.String(255), nullable=True)
+    details_json = db.Column(db.JSON, nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
 
 
@@ -125,6 +128,9 @@ def log_action(
     actor_name: str | None = None,
     gift_id: int | None = None,
     detail: str | None = None,
+    category: str | None = None,
+    summary: str | None = None,
+    details_json: dict | None = None,
 ) -> None:
     db.session.add(
         AuditLog(
@@ -134,5 +140,8 @@ def log_action(
             actor_name=actor_name,
             action=action,
             detail=detail,
+            category=category,
+            summary=summary,
+            details_json=details_json,
         )
     )

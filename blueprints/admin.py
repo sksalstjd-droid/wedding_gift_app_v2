@@ -120,7 +120,7 @@ def log_view_rows(logs: list[AuditLog]) -> list[dict]:
             "time": log.created_at,
             "actor": log.actor_name or "system_admin",
             "action": LOG_ACTION_LABELS.get(log.action, log.action),
-            "detail": log.detail or "",
+            "detail": log.summary or log.detail or "",
         }
         for log in logs
     ]
