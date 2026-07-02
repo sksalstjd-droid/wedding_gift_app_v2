@@ -140,10 +140,22 @@ document.querySelectorAll("[data-log-row].is-expandable").forEach((row) => {
         });
 
         dateGroups.forEach((group) => {
-            const hasVisibleRows = Array.from(group.querySelectorAll("[data-log-row]")).some(
-                (row) => !row.hidden
-            );
-            group.hidden = !hasVisibleRows;
+            const groupRows = Array.from(group.querySelectorAll("[data-log-row]"));
+            let firstVisibleRow = null;
+
+            groupRows.forEach((row) => {
+                row.classList.remove("is-first-visible");
+
+                if (!firstVisibleRow && !row.hidden) {
+                    firstVisibleRow = row;
+                }
+            });
+
+            if (firstVisibleRow) {
+                firstVisibleRow.classList.add("is-first-visible");
+            }
+
+            group.hidden = !firstVisibleRow;
         });
 
         if (emptyFilter) {

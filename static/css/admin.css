@@ -10,7 +10,7 @@
     background: #fff;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 850;
+    font-weight: 750;
 }
 
 .compact-admin-title {
@@ -19,10 +19,11 @@
 }
 .compact-admin-title h1 {
     margin: 0;
-    font-size: 22px;
+    font-size: 21px;
+    font-weight: 850;
 }
 .new-event-button {
-    min-height: 34px;
+    min-height: 36px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -31,7 +32,7 @@
     background: var(--primary);
     color: #fff;
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 800;
     box-shadow: 0 5px 12px rgba(216, 111, 136, 0.18);
 }
 .admin-event-grid {
@@ -72,6 +73,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 15px;
+    font-weight: 850;
     line-height: 1.25;
 }
 
@@ -79,7 +81,7 @@
     margin: 0;
     color: var(--muted);
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .admin-detail-title {
@@ -99,7 +101,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 22px;
+    font-size: 21px;
+    font-weight: 850;
 }
 
 .admin-copy-toast {
@@ -152,7 +155,7 @@
     background: transparent;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 800;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: clip;
@@ -177,11 +180,13 @@
 }
 
 .admin-overview-panel {
-    padding: 18px;
+    padding: 17px;
 }
 
 .admin-overview-panel h2 {
-    margin-bottom: 10px;
+    margin-bottom: 11px;
+    font-size: 18px;
+    font-weight: 800;
 }
 
 .admin-overview-grid {
@@ -211,14 +216,15 @@
 
 .admin-overview-card span {
     color: var(--muted);
-    font-size: 12px;
-    font-weight: 900;
+    font-size: 11px;
+    font-weight: 750;
 }
 
 .admin-overview-card strong {
     min-width: 0;
     color: var(--text);
-    font-size: 15px;
+    font-size: 14px;
+    font-weight: 800;
     line-height: 1.3;
     overflow-wrap: anywhere;
     word-break: keep-all;
@@ -241,11 +247,12 @@
 .admin-overview-actions h3 {
     margin: 0;
     color: var(--text);
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 800;
 }
 
 .admin-settings-card {
-    padding: 18px;
+    padding: 17px;
 }
 
 .admin-settings-form {
@@ -255,6 +262,8 @@
 
 .admin-settings-form h2 {
     margin-bottom: 0;
+    font-size: 18px;
+    font-weight: 800;
 }
 
 .admin-settings-fields {
@@ -267,7 +276,7 @@
     border-radius: var(--radius-md);
     padding: 0 12px;
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 750;
 }
 
 .admin-composite-control,
@@ -295,7 +304,7 @@
     background: #f8f1ee;
     color: #7f7470;
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 750;
 }
 
 .admin-composite-control .form-input,
@@ -332,20 +341,20 @@
 .admin-couple-field span {
     color: var(--muted);
     font-size: 11px;
-    font-weight: 850;
+    font-weight: 700;
 }
 
 .admin-couple-field .form-input {
     min-height: 26px;
     padding: 0;
     font-size: 14px;
-    font-weight: 900;
+    font-weight: 800;
     color: var(--text);
 }
 
 .admin-couple-field .form-input::placeholder {
     color: #b7aaa4;
-    font-weight: 850;
+    font-weight: 700;
 }
 
 .admin-priority-options {
@@ -375,7 +384,7 @@
     justify-content: center;
     color: var(--text);
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 800;
 }
 
 .admin-priority-option input:checked + span {
@@ -405,11 +414,13 @@
 
 .admin-event-form-card {
     display: grid;
-    gap: 18px;
+    gap: 16px;
 }
 
 .admin-event-form-card h1 {
     margin-bottom: 0;
+    font-size: 22px;
+    font-weight: 850;
 }
 
 .admin-event-form {
@@ -428,7 +439,7 @@
     background: transparent;
     color: var(--primary-dark);
     font-size: 13px;
-    font-weight: 900;
+    font-weight: 800;
     text-decoration: none;
 }
 
@@ -460,7 +471,7 @@
 .admin-status-card {
     display: grid;
     gap: 0;
-    padding: 18px;
+    padding: 17px;
 }
 
 .admin-status-section {
@@ -490,12 +501,13 @@
     padding: 0 14px;
     color: var(--text);
     font-size: 14px;
-    font-weight: 900;
+    font-weight: 800;
     line-height: 1.35;
 }
 
 .admin-status-desc {
     font-size: 13px;
+    font-weight: 750;
 }
 
 .admin-status-value.is-active {
@@ -513,7 +525,7 @@
     background: transparent;
     box-shadow: none;
     font-size: 13px;
-    font-weight: 850;
+    font-weight: 750;
 }
 
 .admin-status-card .primary-button,
@@ -523,13 +535,29 @@
     min-height: 42px;
 }
 
+.admin-settings-card .primary-button,
+.admin-event-form .primary-button,
+.admin-settings-card .admin-secondary-button,
+.admin-status-card .primary-button,
+.admin-status-card .danger-button,
+.admin-status-close-button,
+.admin-action-grid .small-button {
+    font-weight: 800;
+}
+
+.admin-status-section h2 {
+    margin-bottom: 0;
+    font-size: 18px;
+    font-weight: 800;
+}
+
 .admin-status-close-button {
     border: 1px solid var(--warning-line);
     border-radius: 999px;
     background: #fff;
     color: var(--primary-dark);
     font-size: 14px;
-    font-weight: 900;
+    font-weight: 800;
     box-shadow: none;
 }
 
@@ -548,12 +576,25 @@
 .admin-log-card {
     display: grid;
     gap: 12px;
+    padding: 17px;
 }
 
 .admin-log-controls {
     display: grid;
     gap: 8px;
     margin: 2px 0 4px;
+}
+
+.admin-log-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.admin-log-heading h2 {
+    min-width: 0;
+    margin: 0;
 }
 
 .admin-log-search-input {
@@ -579,20 +620,20 @@
     font-weight: 750;
 }
 
-.admin-log-filter-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
 
 .admin-log-filter-row {
-    flex: 1 1 auto;
+    width: 100%;
     min-width: 0;
     display: flex;
     gap: 6px;
     overflow-x: auto;
     padding-bottom: 2px;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.admin-log-filter-row::-webkit-scrollbar {
+    display: none;
 }
 
 .admin-log-filter-chip {
@@ -604,7 +645,7 @@
     padding: 0 11px;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 850;
+    font-weight: 750;
     white-space: nowrap;
 }
 
@@ -612,7 +653,7 @@
     border-color: var(--primary);
     background: var(--primary-soft);
     color: var(--primary-dark);
-    font-weight: 950;
+    font-weight: 850;
 }
 
 .admin-log-count-badge {
@@ -637,14 +678,14 @@
     display: inline-flex;
     width: fit-content;
     align-items: center;
-    margin: 18px 0 7px;
+    margin: 18px 0 4px;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: #faf7f7;
     padding: 3px 9px;
     color: #6f625f;
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 800;
     line-height: 1.2;
 }
 
@@ -659,6 +700,11 @@
 .admin-log-row {
     padding: 11px 0;
     border-bottom: 1px solid var(--line);
+}
+
+.admin-log-date + .admin-log-row,
+.admin-log-row.is-first-visible {
+    padding-top: 4px;
 }
 
 .admin-log-row[hidden] {
@@ -700,7 +746,7 @@
     background: #faf7f7;
     color: var(--muted);
     font-size: 11px;
-    font-weight: 900;
+    font-weight: 800;
     line-height: 1.1;
 }
 
@@ -761,7 +807,7 @@
     margin-top: 5px;
     color: var(--text);
     font-size: 14px;
-    font-weight: 900;
+    font-weight: 850;
     line-height: 1.35;
 }
 
@@ -790,7 +836,7 @@
     flex: 0 0 auto;
     min-width: 42px;
     color: var(--text);
-    font-weight: 850;
+    font-weight: 800;
     white-space: nowrap;
 }
 
@@ -850,7 +896,7 @@
     padding: 16px 0 4px;
     color: var(--muted);
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 700;
     text-align: center;
 }
 
@@ -860,13 +906,100 @@
 
 .admin-stats-page {
     margin-top: 0;
+    gap: 12px;
 }
+
+.admin-stats-page .summary-section {
+    padding: 17px;
+    border-color: var(--line);
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+}
+
+.admin-stats-page .summary-page-title,
+.admin-stats-page .summary-section-title {
+    margin-bottom: 11px;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.admin-stats-page .summary-core-grid {
+    gap: 8px;
+}
+
 .admin-stats-page .summary-core-card {
-    min-height: 78px;
+    min-height: 74px;
+    border-radius: var(--radius-md);
+    box-shadow: none;
+    padding: 10px 11px;
 }
+
+.admin-stats-page .summary-core-card-primary {
+    border-color: var(--line);
+    background: #fff8fa;
+}
+
+.admin-stats-page .summary-core-label {
+    font-size: 11px;
+    font-weight: 700;
+}
+
 .admin-stats-page .summary-core-card strong {
-    margin-top: 6px;
-    font-size: 20px;
+    margin-top: 5px;
+    font-size: 18px;
+    font-weight: 850;
+}
+
+.admin-stats-page .summary-stat-list {
+    gap: 8px;
+}
+
+.admin-stats-page .summary-stat-item {
+    border-radius: var(--radius-md);
+    box-shadow: none;
+}
+
+.admin-stats-page .summary-stat-card {
+    padding: 12px 13px;
+}
+
+.admin-stats-page .summary-stat-text strong {
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.admin-stats-page .summary-stat-text span {
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.admin-stats-page .summary-stat-item.open {
+    border-color: var(--line);
+    background: #fff8fa;
+}
+
+.admin-stats-page .summary-detail-panel {
+    margin: 0 12px 12px;
+    padding-top: 9px;
+}
+
+.admin-stats-page .summary-table-head {
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.admin-stats-page .summary-table-row {
+    min-height: 30px;
+    padding: 6px 0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-stats-page .summary-table-label,
+.admin-stats-page .summary-bar-meta {
+    font-weight: 800;
 }
 
 .filter-tabs {
@@ -891,7 +1024,7 @@
     background: transparent;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 800;
 }
 .chip.active { background: var(--warning-soft); color: var(--warning-text); box-shadow: inset 0 0 0 1px var(--warning-line); }
 .compact-copy-button {
@@ -902,7 +1035,7 @@
     background: #fff;
     color: var(--primary-dark);
     font-size: 12px;
-    font-weight: 900;
+    font-weight: 800;
     flex: 0 0 auto;
 }
 
@@ -914,7 +1047,7 @@
     background: #fff;
     color: var(--muted);
     font-size: 11px;
-    font-weight: 900;
+    font-weight: 800;
 }
 
 .status-active {
@@ -941,4 +1074,119 @@
 
 .hard-delete-zone {
     margin-bottom: 28px;
+}
+
+/* Visual consistency pass: card typography and inner spacing. */
+.admin-event-form-card h1,
+.admin-overview-panel h2,
+.admin-settings-form h2,
+.admin-status-section h2,
+.admin-log-card h2,
+.admin-stats-page .summary-page-title,
+.admin-stats-page .summary-section-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 750;
+    line-height: 1.28;
+}
+
+.admin-event-form-card,
+.admin-overview-panel,
+.admin-log-card,
+.admin-stats-page .summary-section {
+    padding: 17px;
+}
+
+.admin-event-form-card,
+.admin-overview-panel,
+.admin-settings-form,
+.admin-status-section,
+.admin-log-card {
+    gap: 12px;
+}
+
+.admin-log-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-log-card > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.admin-log-search-input,
+.admin-log-filter-row {
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.admin-log-controls {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-settings-fields,
+.admin-status-controls,
+.admin-status-form {
+    gap: 10px;
+}
+
+.admin-overview-grid,
+.admin-stats-page .summary-core-grid,
+.admin-stats-page .summary-stat-list {
+    gap: 10px;
+}
+
+.admin-log-controls {
+    margin: 0;
+    gap: 8px;
+}
+
+.admin-settings-divider {
+    margin: 14px 0 12px;
+}
+
+.admin-overview-actions {
+    margin-top: 2px;
+    padding-top: 12px;
+}
+
+.admin-control-label,
+.admin-overview-card span,
+.admin-couple-field span,
+.admin-stats-page .summary-core-label,
+.admin-stats-page .summary-stat-text span,
+.admin-log-row-main span:first-child {
+    font-weight: 650;
+}
+
+.admin-overview-card strong,
+.admin-status-value,
+.admin-status-desc,
+.admin-couple-field .form-input,
+.admin-stats-page .summary-core-card strong {
+    font-weight: 750;
+}
+
+.admin-stats-page {
+    gap: 8px;
+}
+
+.admin-stats-page .summary-page-title,
+.admin-stats-page .summary-section-title {
+    margin-bottom: 10px;
+}
+
+.admin-stats-page .summary-core-card {
+    min-height: 72px;
+}
+
+.admin-stats-page .summary-stat-card {
+    padding: 11px 12px;
+}
+
+.admin-stats-page .summary-stat-text strong {
+    font-weight: 750;
 }
