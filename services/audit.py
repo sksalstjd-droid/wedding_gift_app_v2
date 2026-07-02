@@ -356,13 +356,27 @@ def record_gift_deleted(
     )
 
 
-def record_event_reset(*, event_id: int, actor_name: str | None, detail: str) -> None:
+def record_event_reset(
+    *,
+    event_id: int,
+    actor_name: str | None,
+    deleted_gifts_count: int,
+    cleared_relationship_categories: bool,
+    relationship_category_count: int,
+    detail: str,
+) -> None:
     record_audit(
         event_id=event_id,
         actor_name=actor_name,
         action="event_reset",
         detail=detail,
         category="gift",
+        summary=f"전체 초기화 · {deleted_gifts_count}건 삭제",
+        details_json={
+            "deleted_gifts": deleted_gifts_count,
+            "cleared_relationship_categories": cleared_relationship_categories,
+            "relationship_category_count": relationship_category_count,
+        },
     )
 
 
@@ -370,12 +384,20 @@ def record_relationship_category_deleted(
     *,
     event_id: int,
     actor_name: str | None,
+    name: str | None,
+    category_id: int | None = None,
     detail: str,
 ) -> None:
+    clean_name = (name or "").strip()
+    details_json = {"name": clean_name}
+    if category_id is not None:
+        details_json["category_id"] = category_id
     record_audit(
         event_id=event_id,
         actor_name=actor_name,
         action="relationship_category_delete",
         detail=detail,
         category="relationship",
+        summary=f"관계 삭제 · {clean_name}" if clean_name else "관계 삭제",
+        details_json=details_json,
     )

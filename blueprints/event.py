@@ -366,6 +366,8 @@ def reset_event_data(event_code: str):
 
     now = utc_now()
     active_gifts = active_gifts_query(event).all()
+    deleted_gifts_count = len(active_gifts)
+    relationship_category_count = RelationshipCategory.query.filter_by(event_id=event.id).count()
     for gift in active_gifts:
         gift.deleted_at = now
         gift.deleted_by_name = inputter_name
@@ -375,7 +377,10 @@ def reset_event_data(event_code: str):
     record_event_reset(
         event_id=event.id,
         actor_name=inputter_name,
-        detail=f"soft_deleted_gifts={len(active_gifts)}; cleared_relationship_categories=true",
+        deleted_gifts_count=deleted_gifts_count,
+        cleared_relationship_categories=True,
+        relationship_category_count=relationship_category_count,
+        detail=f"soft_deleted_gifts={deleted_gifts_count}; cleared_relationship_categories=true",
     )
     db.session.commit()
     flash("현재 이벤트의 입력 데이터가 초기화되었습니다.", "success")
@@ -486,14 +491,18 @@ def delete_relationship_category(event_code: str, category_id: int):
             }
         ), 409
 
+    category_name = category.name
+    category_id_value = category.id
     db.session.delete(category)
     record_relationship_category_deleted(
         event_id=event.id,
         actor_name=get_inputter_name(event_code),
-        detail=category.name,
+        name=category_name,
+        category_id=category_id_value,
+        detail=category_name,
     )
     db.session.commit()
-    return jsonify({"success": True, "message": f'"{category.name}" 관계를 삭제했습니다.'})
+    return jsonify({"success": True, "message": f'"{category_name}" 관계를 삭제했습니다.'})
 
 
 @event_bp.route("/summary")
