@@ -56,18 +56,31 @@ def gift_snapshot(gift, event, *, inputter_name: str | None = None) -> dict:
 
 
 def gift_create_summary(snapshot: dict) -> str:
-    return (
-        f"{snapshot['side_short_label']} #{snapshot['envelope_no']} · "
-        f"{snapshot['name']} · {snapshot['amount_display']} · "
-        f"식권{snapshot['meal_ticket_count']}"
-    )
+    parts = [
+        f"{snapshot['side_short_label']} #{snapshot['envelope_no']}",
+        snapshot["name"],
+    ]
+    relationship = (snapshot.get("relationship") or "").strip()
+    if relationship:
+        parts.append(relationship)
+    parts.extend([snapshot["amount_display"], f"식권{snapshot['meal_ticket_count']}"])
+    if snapshot.get("memo_present"):
+        parts.append("메모")
+    return " · ".join(parts)
 
 
 def gift_delete_summary(snapshot: dict) -> str:
-    return (
-        f"{snapshot['side_short_label']} #{snapshot['envelope_no']} · "
-        f"{snapshot['name']} 삭제 · {snapshot['amount_display']}"
-    )
+    parts = [
+        f"{snapshot['side_short_label']} #{snapshot['envelope_no']}",
+        snapshot["name"],
+    ]
+    relationship = (snapshot.get("relationship") or "").strip()
+    if relationship:
+        parts.append(relationship)
+    parts.append(snapshot["amount_display"])
+    if snapshot.get("memo_present"):
+        parts.append("메모")
+    return " · ".join(parts)
 
 
 def format_envelope_for_audit(envelope_no: int | None) -> str:

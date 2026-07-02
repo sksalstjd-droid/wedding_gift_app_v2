@@ -3,6 +3,7 @@
 Usage:
     python scripts/seed_audit_log_demo.py
     python scripts/seed_audit_log_demo.py --reset-demo
+    python scripts/seed_audit_log_demo.py --reset-demo --large-demo
 """
 
 from __future__ import annotations
@@ -52,6 +53,11 @@ def parse_args() -> argparse.Namespace:
         "--reset-demo",
         action="store_true",
         help="Delete only audit-log demo events before recreating demo data.",
+    )
+    parser.add_argument(
+        "--large-demo",
+        action="store_true",
+        help="Add a larger, wedding-like audit log dataset for filter/search testing.",
     )
     return parser.parse_args()
 
@@ -282,7 +288,147 @@ def seed_demo_data() -> Event:
     return event
 
 
-def print_summary(event: Event, deleted_demo_count: int) -> None:
+LARGE_LAST_NAMES = [
+    "김",
+    "이",
+    "박",
+    "최",
+    "정",
+    "한",
+    "오",
+    "강",
+    "윤",
+    "임",
+    "장",
+    "서",
+    "신",
+    "유",
+    "문",
+]
+LARGE_FIRST_NAMES = [
+    "민준",
+    "서연",
+    "지훈",
+    "하윤",
+    "도윤",
+    "지우",
+    "현우",
+    "서준",
+    "채원",
+    "도현",
+    "예린",
+    "준호",
+    "수빈",
+    "가온",
+    "시우",
+]
+LARGE_AMOUNTS = [50000, 100000, 150000, 200000, 300000, 500000, 1000000]
+LARGE_RELATIONS = ["가족", "친척", "친구", "직장", "지인", "동호회", "기타"]
+
+
+def large_created_at(day_counters: dict[int, int], days_ago: int):
+    index = day_counters.get(days_ago, 0)
+    day_counters[days_ago] = index + 1
+    return utc_now() - timedelta(days=days_ago, hours=12) + timedelta(minutes=index * 3)
+
+
+def large_name(index: int) -> str:
+    last = LARGE_LAST_NAMES[index % len(LARGE_LAST_NAMES)]
+    first = LARGE_FIRST_NAMES[(index * 7) % len(LARGE_FIRST_NAMES)]
+    return f"{last}{first}"
+
+
+def seed_large_demo_data(event: Event) -> None:
+    day_counters: dict[int, int] = {}
+    gifts: list[Gift] = []
+    envelope_counters = {"a": 100, "b": 100}
+    create_distribution = [(2, 20), (1, 50), (0, 80)]
+    delete_indexes = [5, 32, 73, 118, 141]
+
+    for days_ago, count in create_distribution:
+        for _ in range(count):
+            index = len(gifts)
+            side = "a" if index % 2 == 0 else "b"
+            envelope_counters[side] += 1
+            gift = Gift(
+                event_id=event.id,
+                side=side,
+                envelope_no=envelope_counters[side],
+                name=large_name(index),
+                amount=LARGE_AMOUNTS[index % len(LARGE_AMOUNTS)],
+                meal_ticket_count=index % 4,
+                relation=LARGE_RELATIONS[index % len(LARGE_RELATIONS)],
+                memo="대량 테스트 메모" if index % 17 == 0 or index in delete_indexes[:2] else None,
+                created_by_name=INPUTTER_NAME,
+                created_at=large_created_at(day_counters, days_ago),
+            )
+            db.session.add(gift)
+            db.session.flush()
+            gifts.append(gift)
+            record_gift_created(event=event, gift=gift, actor_name=INPUTTER_NAME)
+            set_latest_log_time(event, "gift_create", large_created_at(day_counters, days_ago))
+
+    update_plan = [(0, 8), (1, 5), (2, 2)]
+    update_indexes = [6, 13, 20, 27, 34, 41, 48, 55, 70, 83, 96, 109, 122, 135, 148]
+    update_cursor = 0
+    for days_ago, count in update_plan:
+        for _ in range(count):
+            gift = gifts[update_indexes[update_cursor]]
+            update_cursor += 1
+            before_gift = gift_update_values(gift)
+            if update_cursor % 2 == 0:
+                gift.amount = LARGE_AMOUNTS[(update_cursor + 2) % len(LARGE_AMOUNTS)]
+            if update_cursor % 3 == 0:
+                gift.meal_ticket_count = (gift.meal_ticket_count + 1) % 4
+            if update_cursor % 4 == 0:
+                gift.relation = LARGE_RELATIONS[(update_cursor + 3) % len(LARGE_RELATIONS)]
+            if update_cursor % 5 == 0:
+                gift.memo = "수정된 메모"
+            if update_cursor % 6 == 0:
+                gift.name = f"{gift.name}수정"
+            if update_cursor % 7 == 0:
+                old_side = gift.side
+                gift.side = "b" if gift.side == "a" else "a"
+                envelope_counters[gift.side] += 1
+                gift.envelope_no = envelope_counters[gift.side]
+                if old_side == gift.side:
+                    gift.envelope_no += 1
+            if gift_update_values(gift) == before_gift:
+                gift.amount = gift.amount + 50000
+            gift.updated_by_name = INPUTTER_NAME
+            gift.updated_at = large_created_at(day_counters, days_ago)
+            gift_changes = build_gift_update_changes(before_gift, gift_update_values(gift), event)
+            record_gift_updated(event=event, gift=gift, actor_name=INPUTTER_NAME, changes=gift_changes)
+            set_latest_log_time(event, "gift_update", large_created_at(day_counters, days_ago))
+
+    delete_plan = [(0, 2), (1, 2), (2, 1)]
+    delete_cursor = 0
+    for days_ago, count in delete_plan:
+        for _ in range(count):
+            gift = gifts[delete_indexes[delete_cursor]]
+            delete_cursor += 1
+            record_gift_deleted(event=event, gift=gift, actor_name=INPUTTER_NAME)
+            gift.deleted_at = large_created_at(day_counters, days_ago)
+            gift.deleted_by_name = INPUTTER_NAME
+            set_latest_log_time(event, "gift_delete", large_created_at(day_counters, days_ago))
+
+    category_meeting = RelationshipCategory(event_id=event.id, name="모임", sort_order=30)
+    db.session.add(category_meeting)
+    db.session.flush()
+    meeting_name = category_meeting.name
+    meeting_id = category_meeting.id
+    db.session.delete(category_meeting)
+    record_relationship_category_deleted(
+        event_id=event.id,
+        actor_name=INPUTTER_NAME,
+        name=meeting_name,
+        category_id=meeting_id,
+        detail=meeting_name,
+    )
+    set_latest_log_time(event, "relationship_category_delete", large_created_at(day_counters, 1))
+
+
+def print_summary(event: Event, deleted_demo_count: int, *, large_demo: bool) -> None:
     logs = AuditLog.query.filter_by(event_id=event.id).all()
     action_counts = Counter(log.action for log in logs)
     print("Created audit log demo event:")
@@ -291,6 +437,7 @@ def print_summary(event: Event, deleted_demo_count: int) -> None:
     print(f"- event_name: {event.event_name}")
     print(f"- event_code: {event.event_code}")
     print(f"- admin_url: /admin/events/{event.id}?tab=logs")
+    print(f"- large_demo: {str(large_demo).lower()}")
     print(f"- logs: {len(logs)}")
     print(
         "- actions: "
@@ -307,8 +454,10 @@ def main() -> None:
                 deleted_demo_count = delete_demo_events()
                 db.session.flush()
             event = seed_demo_data()
+            if args.large_demo:
+                seed_large_demo_data(event)
             db.session.commit()
-            print_summary(event, deleted_demo_count)
+            print_summary(event, deleted_demo_count, large_demo=args.large_demo)
         except Exception:
             db.session.rollback()
             raise

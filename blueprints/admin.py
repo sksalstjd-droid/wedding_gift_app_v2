@@ -347,12 +347,13 @@ def event_detail(event_id: int):
         .limit(10)
         .all()
     )
-    recent_logs = (
+    recent_logs_query = (
         AuditLog.query.filter(AuditLog.event_id == event.id)
         .order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
-        .limit(50 if tab == "logs" else 10)
-        .all()
     )
+    if tab != "logs":
+        recent_logs_query = recent_logs_query.limit(10)
+    recent_logs = recent_logs_query.all()
     return render_template(
         "admin/event_detail.html",
         event=event,

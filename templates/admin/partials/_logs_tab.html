@@ -9,15 +9,17 @@
                 placeholder="이름, 금액, 작업 검색"
                 autocomplete="off"
             >
-            <div class="admin-log-filter-row" role="group" aria-label="활동 기록 필터">
-                <button type="button" class="admin-log-filter-chip is-active" data-log-filter-button="all" aria-pressed="true">전체</button>
-                <button type="button" class="admin-log-filter-chip" data-log-filter-button="create" aria-pressed="false">입력</button>
-                <button type="button" class="admin-log-filter-chip" data-log-filter-button="update" aria-pressed="false">수정</button>
-                <button type="button" class="admin-log-filter-chip" data-log-filter-button="delete" aria-pressed="false">삭제</button>
-                <button type="button" class="admin-log-filter-chip" data-log-filter-button="manage" aria-pressed="false">관리</button>
-            </div>
-            <div class="admin-log-filter-meta">
-                표시 <span id="admin-log-visible-count">{{ log_rows|length }}</span>건
+            <div class="admin-log-filter-line">
+                <div class="admin-log-filter-row" role="group" aria-label="활동 기록 필터">
+                    <button type="button" class="admin-log-filter-chip is-active" data-log-filter-button="all" aria-pressed="true">전체</button>
+                    <button type="button" class="admin-log-filter-chip" data-log-filter-button="create" aria-pressed="false">입력</button>
+                    <button type="button" class="admin-log-filter-chip" data-log-filter-button="update" aria-pressed="false">수정</button>
+                    <button type="button" class="admin-log-filter-chip" data-log-filter-button="delete" aria-pressed="false">삭제</button>
+                    <button type="button" class="admin-log-filter-chip" data-log-filter-button="manage" aria-pressed="false">관리</button>
+                </div>
+                <div class="admin-log-count-badge" aria-live="polite">
+                    <span id="admin-log-visible-count">{{ log_rows|length }}</span>건
+                </div>
             </div>
         </div>
         <div class="admin-log-list">

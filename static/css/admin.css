@@ -728,7 +728,15 @@
     font-weight: 750;
 }
 
+.admin-log-filter-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .admin-log-filter-row {
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     gap: 6px;
     overflow-x: auto;
@@ -756,10 +764,17 @@
     font-weight: 950;
 }
 
-.admin-log-filter-meta {
+.admin-log-count-badge {
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #faf7f7;
+    padding: 5px 8px;
     color: var(--muted);
     font-size: 12px;
     font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .admin-log-list {
@@ -768,13 +783,21 @@
 }
 
 .admin-log-date {
-    margin: 14px 0 4px;
-    color: var(--muted);
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    margin: 18px 0 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #faf7f7;
+    padding: 3px 9px;
+    color: #6f625f;
     font-size: 12px;
     font-weight: 900;
+    line-height: 1.2;
 }
 
-.admin-log-date:first-child {
+.admin-log-date-group:first-of-type .admin-log-date {
     margin-top: 0;
 }
 
