@@ -147,6 +147,43 @@ def gift_update_summary(target: str, changes: list[dict]) -> str:
     return f"{target} · {changed_fields}"
 
 
+def format_blank_for_audit(value: str | None) -> str:
+    return (value or "").strip() or "-"
+
+
+def format_side_order_for_audit(value: str | None) -> str:
+    return "신랑 먼저" if value == "groom_first" else "신부 먼저"
+
+
+def event_update_values(event) -> dict:
+    return {
+        "event_name": event.event_name,
+        "groom_name": event.groom_name,
+        "bride_name": event.bride_name,
+        "side_order": event.side_order,
+    }
+
+
+def build_event_update_changes(before: dict, after: dict) -> list[dict]:
+    field_specs = [
+        ("event_name", "이벤트명", format_blank_for_audit),
+        ("groom_name", "신랑", format_blank_for_audit),
+        ("bride_name", "신부", format_blank_for_audit),
+        ("side_order", "순서", format_side_order_for_audit),
+    ]
+    changes = []
+    for key, label, formatter in field_specs:
+        if before.get(key) != after.get(key):
+            changes.append(
+                {
+                    "field": label,
+                    "from": formatter(before.get(key)),
+                    "to": formatter(after.get(key)),
+                }
+            )
+    return changes
+
+
 def record_audit(
     *,
     event_id: int | None,
@@ -172,24 +209,40 @@ def record_audit(
     )
 
 
-def record_event_created(*, event_id: int, event_code: str) -> None:
+def record_event_created(*, event) -> None:
+    event_name = format_blank_for_audit(event.event_name)
     record_audit(
-        event_id=event_id,
+        event_id=event.id,
         actor_type=SYSTEM_ADMIN,
         actor_name=SYSTEM_ADMIN,
         action="event_create",
-        detail=f"event_code={event_code}",
+        detail=f"event_code={event.event_code}",
         category="event",
+        summary=f"이벤트 생성 · {event_name}" if event_name != "-" else "이벤트 생성",
+        details_json={
+            "event_id": event.id,
+            "event_name": event.event_name,
+            "event_code": event.event_code,
+            "side_order": event.side_order,
+            "groom_name": event.groom_name,
+            "bride_name": event.bride_name,
+        },
     )
 
 
-def record_event_updated(*, event_id: int) -> None:
+def record_event_updated(*, event, changes: list[dict]) -> None:
+    changed_fields = "/".join(change["field"] for change in changes)
     record_audit(
-        event_id=event_id,
+        event_id=event.id,
         actor_type=SYSTEM_ADMIN,
         actor_name=SYSTEM_ADMIN,
         action="event_update",
         category="event",
+        summary=f"설정 변경 · {changed_fields}",
+        details_json={
+            "target": event.event_name or "이벤트",
+            "changes": changes,
+        },
     )
 
 
@@ -201,6 +254,8 @@ def record_event_pin_changed(*, event_id: int) -> None:
         action="event_pin_update",
         detail="입력 PIN 변경",
         category="pin",
+        summary="PIN 변경",
+        details_json={"changed": True},
     )
 
 
@@ -210,6 +265,7 @@ def record_event_archived(
     actor_name: str = SYSTEM_ADMIN,
     actor_type: str = SYSTEM_ADMIN,
     detail: str | None = None,
+    source: str = "admin",
 ) -> None:
     record_audit(
         event_id=event_id,
@@ -218,6 +274,8 @@ def record_event_archived(
         action="event_archive",
         detail=detail,
         category="status",
+        summary="입력 마감",
+        details_json={"from": "진행중", "to": "마감", "source": source},
     )
 
 
@@ -228,6 +286,8 @@ def record_event_unarchived(*, event_id: int) -> None:
         actor_name=SYSTEM_ADMIN,
         action="event_unarchive",
         category="status",
+        summary="마감 해제",
+        details_json={"from": "마감", "to": "진행중", "source": "admin"},
     )
 
 

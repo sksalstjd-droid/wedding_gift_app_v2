@@ -7,6 +7,8 @@ from werkzeug.security import check_password_hash
 from extensions import db
 from models import AdminUser, AuditLog, Event, Gift, RelationshipCategory, utc_now
 from services.audit import (
+    build_event_update_changes,
+    event_update_values,
     record_event_archived,
     record_event_created,
     record_event_pin_changed,
@@ -248,7 +250,7 @@ def new_event():
         )
         db.session.add(event)
         db.session.flush()
-        record_event_created(event_id=event.id, event_code=event.event_code)
+        record_event_created(event=event)
         db.session.commit()
         flash("이벤트가 생성되었습니다.", "success")
         return redirect(url_for("admin.event_detail", event_id=event.id))
@@ -302,12 +304,15 @@ def edit_event(event_id: int):
             flash("이벤트명은 필수입니다.", "error")
             return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
 
+        before_values = event_update_values(event)
         event.event_name = event_name
         event.groom_name = groom_name or None
         event.bride_name = bride_name or None
         event.side_order = normalize_side_order(request.form.get("side_order"))
         event.updated_at = utc_now()
-        record_event_updated(event_id=event.id)
+        changes = build_event_update_changes(before_values, event_update_values(event))
+        if changes:
+            record_event_updated(event=event, changes=changes)
         db.session.commit()
         flash("이벤트 설정을 저장했습니다.", "success")
         return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))

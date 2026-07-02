@@ -405,6 +405,7 @@ def archive_event(event_code: str):
         actor_name=inputter_name,
         actor_type="inputter",
         detail="archived_by_inputter",
+        source="inputter",
     )
     db.session.commit()
     flash("입력이 마감되었습니다. 내역, 통계, 엑셀 다운로드만 가능합니다.", "success")
