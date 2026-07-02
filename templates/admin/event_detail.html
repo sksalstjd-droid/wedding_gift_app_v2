@@ -103,5 +103,77 @@ document.querySelectorAll("[data-log-row].is-expandable").forEach((row) => {
         }
     });
 });
+
+(function () {
+    const searchInput = document.querySelector("#admin-log-search");
+    const filterButtons = Array.from(document.querySelectorAll("[data-log-filter-button]"));
+    const rows = Array.from(document.querySelectorAll("[data-log-row]"));
+    const dateGroups = Array.from(document.querySelectorAll("[data-log-date-group]"));
+    const emptyFilter = document.querySelector("[data-log-empty-filter]");
+    const visibleCount = document.querySelector("#admin-log-visible-count");
+
+    if (!rows.length || !filterButtons.length) {
+        return;
+    }
+
+    let activeFilter = "all";
+
+    function normalizeSearchText(value) {
+        return (value || "").toString().trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function applyLogFilters() {
+        const query = normalizeSearchText(searchInput ? searchInput.value : "");
+        let totalVisible = 0;
+
+        rows.forEach((row) => {
+            const rowFilter = row.dataset.logFilter || "manage";
+            const keywords = normalizeSearchText(row.dataset.logKeywords || "");
+            const filterMatches = activeFilter === "all" || rowFilter === activeFilter;
+            const searchMatches = !query || keywords.includes(query);
+            const shouldShow = filterMatches && searchMatches;
+
+            row.hidden = !shouldShow;
+            if (shouldShow) {
+                totalVisible += 1;
+            }
+        });
+
+        dateGroups.forEach((group) => {
+            const hasVisibleRows = Array.from(group.querySelectorAll("[data-log-row]")).some(
+                (row) => !row.hidden
+            );
+            group.hidden = !hasVisibleRows;
+        });
+
+        if (emptyFilter) {
+            emptyFilter.hidden = totalVisible > 0;
+        }
+
+        if (visibleCount) {
+            visibleCount.textContent = String(totalVisible);
+        }
+    }
+
+    filterButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            activeFilter = button.dataset.logFilterButton || "all";
+
+            filterButtons.forEach((item) => {
+                const isActive = item === button;
+                item.classList.toggle("is-active", isActive);
+                item.setAttribute("aria-pressed", isActive ? "true" : "false");
+            });
+
+            applyLogFilters();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener("input", applyLogFilters);
+    }
+
+    applyLogFilters();
+})();
 </script>
 {% endblock %}

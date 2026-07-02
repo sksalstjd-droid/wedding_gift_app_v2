@@ -1,40 +1,77 @@
 <section class="form-card admin-log-card">
     <h2>활동 기록</h2>
     {% if log_groups %}
+        <div class="admin-log-controls">
+            <input
+                type="search"
+                class="admin-log-search-input"
+                id="admin-log-search"
+                placeholder="이름, 금액, 작업 검색"
+                autocomplete="off"
+            >
+            <div class="admin-log-filter-row" role="group" aria-label="활동 기록 필터">
+                <button type="button" class="admin-log-filter-chip is-active" data-log-filter-button="all" aria-pressed="true">전체</button>
+                <button type="button" class="admin-log-filter-chip" data-log-filter-button="create" aria-pressed="false">입력</button>
+                <button type="button" class="admin-log-filter-chip" data-log-filter-button="update" aria-pressed="false">수정</button>
+                <button type="button" class="admin-log-filter-chip" data-log-filter-button="delete" aria-pressed="false">삭제</button>
+                <button type="button" class="admin-log-filter-chip" data-log-filter-button="manage" aria-pressed="false">관리</button>
+            </div>
+            <div class="admin-log-filter-meta">
+                표시 <span id="admin-log-visible-count">{{ log_rows|length }}</span>건
+            </div>
+        </div>
         <div class="admin-log-list">
             {% for group in log_groups %}
-                <div class="admin-log-date">{{ group.date_label }}</div>
-                {% for row in group.rows %}
-                    <div
-                        class="admin-log-row{% if row.has_changes %} is-expandable{% endif %}"
-                        data-category="{{ row.category }}"
-                        data-action="{{ row.action }}"
-                        {% if row.has_changes %}data-log-row aria-expanded="false"{% endif %}
-                    >
-                        <div class="admin-log-row-main">
-                            <span>{{ row.time_label }} · {{ row.actor }}</span>
-                            <span class="admin-log-row-actions">
-                                <span class="admin-log-chip admin-log-chip-{{ row.action_class }}{% if row.has_changes %} is-toggle-chip{% endif %}">{{ row.action_short }}{% if row.has_changes %}<span class="admin-log-chip-arrow" aria-hidden="true">▾</span>{% endif %}</span>
-                            </span>
-                        </div>
-                        {% if row.summary %}
-                            <div class="admin-log-summary">{{ row.summary }}</div>
-                        {% endif %}
-                        {% if row.has_changes %}
-                            <div class="admin-log-changes" hidden>
-                                {% for change in row.changes %}
-                                    <div class="admin-log-change-line">
-                                        <span class="admin-log-change-field">[{{ change.field or "변경" }}]</span>
-                                        <span class="admin-log-change-from">{{ change.from or "-" }}</span>
-                                        <span class="admin-log-change-arrow">→</span>
-                                        <span class="admin-log-change-to">{{ change.to or "-" }}</span>
-                                    </div>
-                                {% endfor %}
+                <div class="admin-log-date-group" data-log-date-group>
+                    <div class="admin-log-date">{{ group.date_label }}</div>
+                    {% for row in group.rows %}
+                        <div
+                            class="admin-log-row{% if row.has_changes %} is-expandable{% endif %}"
+                            data-log-row
+                            data-log-filter="{{ row.filter_group }}"
+                            data-log-keywords="{{ row.search_text }}"
+                            data-category="{{ row.category }}"
+                            data-action="{{ row.action }}"
+                            {% if row.has_changes %}aria-expanded="false"{% endif %}
+                        >
+                            <div class="admin-log-row-main">
+                                <span>{{ row.time_label }} · {{ row.actor }}</span>
+                                <span class="admin-log-row-actions">
+                                    <span class="admin-log-chip admin-log-chip-{{ row.action_class }}{% if row.has_changes %} is-toggle-chip{% endif %}">{{ row.action_short }}{% if row.has_changes %}<span class="admin-log-chip-arrow" aria-hidden="true">▾</span>{% endif %}</span>
+                                </span>
                             </div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
+                            {% if row.summary %}
+                                <div class="admin-log-summary">{{ row.summary }}</div>
+                            {% endif %}
+                            {% if row.has_changes %}
+                                <div class="admin-log-changes" hidden>
+                                    {% for change in row.changes %}
+                                        {% set from_text = (change.from or "-")|string %}
+                                        {% set to_text = (change.to or "-")|string %}
+                                        {% set is_long_change = (from_text|length + to_text|length) > 18 %}
+                                        <div class="admin-log-change-item{% if is_long_change %} is-long{% endif %}">
+                                            <span class="admin-log-change-field">[{{ change.field or "변경" }}]</span>
+                                            <span class="admin-log-change-value before">{{ from_text }}</span>
+                                            {% if is_long_change %}
+                                                <span class="admin-log-change-after-line">
+                                                    <span class="admin-log-change-arrow">→</span>
+                                                    <span class="admin-log-change-value after">{{ to_text }}</span>
+                                                </span>
+                                            {% else %}
+                                                <span class="admin-log-change-arrow">→</span>
+                                                <span class="admin-log-change-value after">{{ to_text }}</span>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
             {% endfor %}
+        </div>
+        <div class="admin-log-empty-filter" data-log-empty-filter hidden>
+            조건에 맞는 기록이 없습니다.
         </div>
     {% else %}
         <p class="muted">표시할 로그가 없습니다.</p>

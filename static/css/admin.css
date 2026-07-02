@@ -699,6 +699,69 @@
     gap: 12px;
 }
 
+.admin-log-controls {
+    display: grid;
+    gap: 8px;
+    margin: 2px 0 4px;
+}
+
+.admin-log-search-input {
+    width: 100%;
+    min-height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    padding: 0 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 750;
+    outline: none;
+}
+
+.admin-log-search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(216, 111, 136, 0.12);
+}
+
+.admin-log-search-input::placeholder {
+    color: var(--muted);
+    font-weight: 750;
+}
+
+.admin-log-filter-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.admin-log-filter-chip {
+    flex: 0 0 auto;
+    min-height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    padding: 0 11px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+.admin-log-filter-chip.is-active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-weight: 950;
+}
+
+.admin-log-filter-meta {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+}
+
 .admin-log-list {
     display: grid;
     gap: 0;
@@ -715,9 +778,17 @@
     margin-top: 0;
 }
 
+.admin-log-date-group[hidden] {
+    display: none;
+}
+
 .admin-log-row {
     padding: 11px 0;
     border-bottom: 1px solid var(--line);
+}
+
+.admin-log-row[hidden] {
+    display: none;
 }
 
 .admin-log-row.is-expandable {
@@ -826,17 +897,18 @@
     padding-left: 10px;
 }
 
-.admin-log-change-line {
+.admin-log-change-item {
     display: flex;
     align-items: baseline;
     gap: 5px;
+    flex-wrap: wrap;
     color: var(--muted);
     font-size: 12px;
     font-weight: 700;
     line-height: 1.55;
 }
 
-.admin-log-change-line + .admin-log-change-line {
+.admin-log-change-item + .admin-log-change-item {
     margin-top: 2px;
 }
 
@@ -848,7 +920,12 @@
     white-space: nowrap;
 }
 
-.admin-log-change-from {
+.admin-log-change-value {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.admin-log-change-value.before {
     color: var(--muted);
     font-weight: 650;
 }
@@ -858,10 +935,53 @@
     opacity: 0.65;
 }
 
-.admin-log-change-to {
+.admin-log-change-value.after {
     min-width: 0;
     color: var(--text);
     font-weight: 750;
+}
+
+.admin-log-change-item.is-long {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 6px;
+    row-gap: 2px;
+    align-items: baseline;
+}
+
+.admin-log-change-item.is-long .admin-log-change-field {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.admin-log-change-item.is-long .admin-log-change-value.before {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.admin-log-change-item.is-long .admin-log-change-after-line {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.admin-log-change-item.is-long .admin-log-change-value.after {
+    min-width: 0;
+}
+
+.admin-log-empty-filter {
+    padding: 16px 0 4px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.admin-log-empty-filter[hidden] {
+    display: none;
 }
 
 .admin-preview-card {

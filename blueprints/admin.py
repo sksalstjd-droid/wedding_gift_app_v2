@@ -133,6 +133,22 @@ LOG_ACTION_SHORT_LABELS = {
 }
 
 
+LOG_FILTER_GROUPS = {
+    "gift_create": ("create", "입력"),
+    "relationship_category_create": ("create", "입력"),
+    "gift_update": ("update", "수정"),
+    "relationship_category_update": ("update", "수정"),
+    "gift_delete": ("delete", "삭제"),
+    "relationship_category_delete": ("delete", "삭제"),
+    "event_create": ("manage", "관리"),
+    "event_update": ("manage", "관리"),
+    "event_pin_update": ("manage", "관리"),
+    "event_archive": ("manage", "관리"),
+    "event_unarchive": ("manage", "관리"),
+    "event_reset": ("manage", "관리"),
+}
+
+
 def to_kst(value: datetime | None) -> datetime | None:
     if value is None:
         return None
@@ -147,28 +163,86 @@ def audit_actor_label(log: AuditLog) -> str:
     return log.actor_name or "관리자"
 
 
+def audit_filter_info(action: str) -> tuple[str, str]:
+    return LOG_FILTER_GROUPS.get(action, ("manage", "관리"))
+
+
+def audit_search_text(
+    *,
+    log: AuditLog,
+    actor: str,
+    action_label: str,
+    action_short: str,
+    filter_label: str,
+    summary: str,
+    changes: list,
+) -> str:
+    parts = [
+        log.actor_name,
+        actor,
+        log.action,
+        action_label,
+        action_short,
+        filter_label,
+        summary,
+        log.detail,
+    ]
+    details = log.details_json if isinstance(log.details_json, dict) else {}
+    for key in ("target", "target_name", "name"):
+        value = details.get(key)
+        if value not in (None, ""):
+            parts.append(value)
+
+    envelope_no = details.get("target_envelope_no")
+    if envelope_no not in (None, ""):
+        parts.extend([f"#{envelope_no}", f"봉투{envelope_no}", f"봉투 {envelope_no}"])
+
+    for change in changes:
+        if not isinstance(change, dict):
+            continue
+        parts.extend([change.get("field"), change.get("from"), change.get("to")])
+
+    return " ".join(str(part) for part in parts if part not in (None, ""))
+
+
 def log_view_rows(logs: list[AuditLog]) -> list[dict]:
     rows = []
     for log in logs:
         log_time = to_kst(log.created_at)
         action_label = LOG_ACTION_LABELS.get(log.action, log.action)
+        action_short = LOG_ACTION_SHORT_LABELS.get(log.action, action_label)
+        filter_group, filter_label = audit_filter_info(log.action)
+        actor = audit_actor_label(log)
+        summary = log.summary or log.detail or ""
         details = log.details_json or {}
         changes = details.get("changes") if isinstance(details, dict) else []
         if not isinstance(changes, list):
             changes = []
+        search_text = audit_search_text(
+            log=log,
+            actor=actor,
+            action_label=action_label,
+            action_short=action_short,
+            filter_label=filter_label,
+            summary=summary,
+            changes=changes,
+        )
         rows.append(
             {
                 "date_label": log_time.strftime("%Y.%m.%d") if log_time else "",
                 "time_label": log_time.strftime("%H:%M") if log_time else "",
-                "actor": audit_actor_label(log),
+                "actor": actor,
                 "action": log.action,
                 "action_label": action_label,
-                "action_short": LOG_ACTION_SHORT_LABELS.get(log.action, action_label),
+                "action_short": action_short,
                 "action_class": log.action.replace("_", "-"),
                 "category": log.category or "",
-                "summary": log.summary or log.detail or "",
+                "summary": summary,
                 "changes": changes,
                 "has_changes": bool(changes),
+                "filter_group": filter_group,
+                "filter_label": filter_label,
+                "search_text": search_text,
             }
         )
     return rows
