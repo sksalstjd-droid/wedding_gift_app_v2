@@ -85,9 +85,9 @@ document.querySelectorAll("[data-copy-path]").forEach((button) => {
         const copyUrl = `${window.location.origin}${button.dataset.copyPath || ""}`;
         try {
             await copyText(copyUrl);
-            showAdminCopyToast("입력 링크를 복사했습니다.");
+            showAdminCopyToast("입력 링크가 복사되었습니다.");
         } catch (error) {
-            showAdminCopyToast("링크 복사에 실패했습니다.");
+            showAdminCopyToast("링크를 복사하지 못했습니다.");
         }
     });
 });

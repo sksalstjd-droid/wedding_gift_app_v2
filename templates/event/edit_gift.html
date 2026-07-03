@@ -199,7 +199,7 @@
             statusResponse = await fetch(checkUrl, { headers: { "Accept": "application/json" } });
             statusResult = await statusResponse.json();
         } catch (error) {
-            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 시도해 주세요.", confirmText: "확인" });
+            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 확인해 주세요.", confirmText: "확인" });
             return;
         }
         if (!statusResponse.ok || !statusResult.success) {
@@ -225,7 +225,7 @@
             response = await fetch(deleteUrl, { method: "POST", headers: { "Accept": "application/json" } });
             result = await response.json();
         } catch (error) {
-            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 시도해 주세요.", confirmText: "확인" });
+            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 확인해 주세요.", confirmText: "확인" });
             return;
         }
         if (!response.ok || !result.success) {

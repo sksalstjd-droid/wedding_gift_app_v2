@@ -102,7 +102,7 @@ def login(event_code: str):
         input_pin = request.form.get("input_pin", "").strip()
         inputter_name = request.form.get("inputter_name", "").strip()
         if not inputter_name:
-            flash("입력자 이름을 입력해 주세요.", "error")
+            flash("사용자 이름을 입력해 주세요.", "error")
         elif verify_secret(event.input_pin_hash, input_pin):
             set_event_auth(event.event_code, inputter_name)
             next_url = request.args.get("next")
@@ -195,7 +195,7 @@ def input_page(event_code: str):
             flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호로 바꿔 주세요.", "error")
             return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_no))
 
-        flash(f"{event.side_label(side)} #{envelope_no} 저장 완료", "success")
+        flash("저장되었습니다.", "success")
         return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, saved_no=envelope_no))
 
     ordered_sides = event.ordered_sides()
@@ -285,7 +285,7 @@ def edit_gift(event_code: str, gift_id: int):
             .first()
         )
         if duplicate:
-            flash(f"이미 입력된 봉투번호입니다. {event.side_label(side)} #{envelope_no}은 이미 등록되어 있어요. 번호를 확인해 주세요.", "error")
+            flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투 번호를 입력해 주세요.", "error")
             return redirect(request.url)
 
         before_values = gift_update_values(gift)
@@ -319,10 +319,10 @@ def edit_gift(event_code: str, gift_id: int):
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            flash(f"이미 입력된 봉투번호입니다. {event.side_label(side)} #{envelope_no}은 이미 등록되어 있어요. 번호를 확인해 주세요.", "error")
+            flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호를 입력해 주세요.", "error")
             return redirect(request.url)
 
-        flash("수정했습니다.", "success")
+        flash("내역이 수정되었습니다.", "success")
         return_url = request.form.get("return_url")
         return redirect(return_url if is_safe_next_url(return_url) else url_for("event.records", event_code=event.event_code))
 
@@ -348,7 +348,7 @@ def reset_event_data(event_code: str):
     input_pin = request.form.get("input_pin", "").strip()
     inputter_name = get_inputter_name(event_code)
     if not verify_secret(event.input_pin_hash, input_pin):
-        flash("입력 PIN이 올바르지 않아 초기화하지 않았습니다.", "error")
+        flash("입력 PIN이 올바르지 않습니다.", "error")
         return redirect(url_for("event.input_page", event_code=event.event_code))
 
     now = utc_now()
@@ -371,7 +371,7 @@ def reset_event_data(event_code: str):
         detail=f"soft_deleted_gifts={deleted_gifts_count}; cleared_relationship_categories=true",
     )
     db.session.commit()
-    flash("현재 이벤트의 입력 데이터가 초기화되었습니다.", "success")
+    flash("전체 내역이 초기화되었습니다.", "success")
     return redirect(url_for("event.input_page", event_code=event.event_code, reset=1))
 
 
@@ -386,7 +386,7 @@ def archive_event(event_code: str):
     input_pin = request.form.get("input_pin", "").strip()
     inputter_name = get_inputter_name(event_code)
     if not verify_secret(event.input_pin_hash, input_pin):
-        flash("입력 PIN이 올바르지 않아 입력 마감을 실행하지 않았습니다.", "error")
+        flash("입력 PIN이 올바르지 않습니다.", "error")
         return redirect(url_for("event.input_page", event_code=event.event_code))
 
     now = utc_now()
@@ -422,7 +422,7 @@ def delete_gift(event_code: str, gift_id: int):
     gift.deleted_at = utc_now()
     gift.deleted_by_name = inputter_name
     db.session.commit()
-    flash("삭제했습니다.", "success")
+    flash("내역이 삭제되었습니다.", "success")
     return_url = request.form.get("return_url")
     return redirect(return_url if is_safe_next_url(return_url) else url_for("event.records", event_code=event.event_code))
 
@@ -458,7 +458,7 @@ def add_relationship_category(event_code: str):
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        return jsonify({"success": False, "message": "관계를 추가하지 못했습니다. 다시 시도해 주세요."}), 409
+        return jsonify({"success": False, "message": "관계를 추가하지 못했습니다. 다시 확인해 주세요."}), 409
 
     if category is None:
         return jsonify({"success": False, "message": ""}), 400
@@ -482,7 +482,7 @@ def add_relationship_category(event_code: str):
                 event_code=event.event_code,
                 category_id=category.id,
             ),
-            "message": "이미 있는 관계입니다." if was_active else "관계를 추가했습니다.",
+            "message": "이미 있는 관계입니다." if was_active else "관계가 추가되었습니다.",
         }
     )
 
@@ -496,7 +496,7 @@ def relationship_category_delete_status(event_code: str, category_id: int):
         return archived_response
     category = get_relationship_category_or_404(category_id, event.id)
     if category is None:
-        return jsonify({"success": False, "message": "이미 삭제되었거나 찾을 수 없는 관계입니다."}), 404
+        return jsonify({"success": False, "message": "이미 삭제된 관계이거나 찾을 수 없습니다."}), 404
 
     usage_count = active_gifts_query(event).filter(Gift.relation == category.name).count()
     message = (
@@ -516,7 +516,7 @@ def delete_relationship_category(event_code: str, category_id: int):
         return archived_response
     category = get_relationship_category_or_404(category_id, event.id)
     if category is None:
-        return jsonify({"success": False, "message": "이미 삭제되었거나 찾을 수 없는 관계입니다."}), 404
+        return jsonify({"success": False, "message": "이미 삭제된 관계이거나 찾을 수 없습니다."}), 404
 
     category_name = category.name
     category_id_value = category.id
@@ -526,7 +526,7 @@ def delete_relationship_category(event_code: str, category_id: int):
         actor_name=get_inputter_name(event_code),
     )
     if category is None:
-        return jsonify({"success": False, "message": "이미 삭제되었거나 찾을 수 없는 관계입니다."}), 404
+        return jsonify({"success": False, "message": "이미 삭제된 관계이거나 찾을 수 없습니다."}), 404
     record_relationship_category_deleted(
         event_id=event.id,
         actor_name=get_inputter_name(event_code),
@@ -536,7 +536,7 @@ def delete_relationship_category(event_code: str, category_id: int):
         detail=category_name,
     )
     db.session.commit()
-    return jsonify({"success": True, "message": f'"{category_name}" 관계를 삭제했습니다.'})
+    return jsonify({"success": True, "message": f'"{category_name}" 관계가 삭제되었습니다.'})
 
 
 @event_bp.route("/summary")
@@ -563,7 +563,7 @@ def export(event_code: str):
         from openpyxl import Workbook
         from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     except ImportError:
-        flash("openpyxl이 설치되어 있지 않습니다.", "error")
+        flash("엑셀 파일을 만들 수 없습니다. 관리자에게 문의해 주세요.", "error")
         return redirect(url_for("event.records", event_code=event_code))
 
     event = get_event_or_404(event_code)

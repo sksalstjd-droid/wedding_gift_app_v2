@@ -318,7 +318,7 @@ def edit_event(event_id: int):
         if changes:
             record_event_updated(event=event, changes=changes)
         db.session.commit()
-        flash("이벤트 설정을 저장했습니다.", "success")
+        flash("이벤트 설정이 저장되었습니다.", "success")
         return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
     return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
 
@@ -340,7 +340,7 @@ def update_event_pin(event_id: int):
     event.updated_at = utc_now()
     record_event_pin_changed(event_id=event.id)
     db.session.commit()
-    flash("입력 PIN을 변경했습니다.", "success")
+    flash("입력 PIN이 변경되었습니다.", "success")
     return redirect(url_for("admin.event_detail", event_id=event.id, tab="settings"))
 
 
@@ -350,13 +350,13 @@ def archive_event(event_id: int):
     event = Event.query.get_or_404(event_id)
     confirm_name = request.form.get("confirm_event_name", "").strip()
     if confirm_name != event.event_name:
-        flash("이벤트명이 일치하지 않아 보관 처리하지 않았습니다.", "error")
+        flash("이벤트명이 일치하지 않습니다.", "error")
         return redirect(url_for("admin.event_detail", event_id=event.id, tab="status"))
     event.status = "archived"
     event.archived_at = utc_now()
     record_event_archived(event_id=event.id)
     db.session.commit()
-    flash("이벤트를 보관 처리했습니다.", "success")
+    flash("이벤트가 마감되었습니다.", "success")
     return redirect(url_for("admin.event_detail", event_id=event.id, tab="status"))
 
 
@@ -369,7 +369,7 @@ def unarchive_event(event_id: int):
     event.updated_at = utc_now()
     record_event_unarchived(event_id=event.id)
     db.session.commit()
-    flash("입력 마감을 해제했습니다.", "success")
+    flash("입력 마감이 해제되었습니다.", "success")
     return redirect(url_for("admin.event_detail", event_id=event.id, tab="status"))
 
 
@@ -382,10 +382,10 @@ def hard_delete_event(event_id: int):
     admin = AdminUser.query.get(session.get("system_admin_id"))
 
     if not admin or not check_password_hash(admin.password_hash, password):
-        flash("관리자 비밀번호가 올바르지 않아 삭제하지 않았습니다.", "error")
+        flash("관리자 비밀번호가 올바르지 않습니다.", "error")
         return redirect(url_for("admin.event_detail", event_id=event.id, tab="status"))
     if confirm_name != event.event_name:
-        flash("이벤트명이 일치하지 않아 삭제하지 않았습니다.", "error")
+        flash("이벤트명이 일치하지 않습니다.", "error")
         return redirect(url_for("admin.event_detail", event_id=event.id, tab="status"))
 
     AuditLog.query.filter_by(event_id=event.id).delete(synchronize_session=False)
@@ -393,5 +393,5 @@ def hard_delete_event(event_id: int):
     RelationshipCategory.query.filter_by(event_id=event.id).delete(synchronize_session=False)
     db.session.delete(event)
     db.session.commit()
-    flash("이벤트를 완전히 삭제했습니다.", "success")
+    flash("이벤트가 완전히 삭제되었습니다.", "success")
     return redirect(url_for("admin.events", status="all"))

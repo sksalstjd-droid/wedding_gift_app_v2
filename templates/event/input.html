@@ -328,9 +328,9 @@
     <div class="app-modal-card" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
         <div class="app-modal-header">
             <div class="app-modal-icon danger" aria-hidden="true">!</div>
-            <h3 class="app-modal-title" id="resetModalTitle">전체 데이터를 초기화할까요?</h3>
+            <h3 class="app-modal-title" id="resetModalTitle">전체 내역을 초기화할까요?</h3>
         </div>
-        <p class="app-modal-message">현재 이벤트의 축의금 내역과 추가한 관계가 초기화됩니다.</p>
+        <p class="app-modal-message">축의금 내역과 추가한 관계가 모두 초기화됩니다.</p>
         <label class="reset-modal-input-wrap">
             <span>PIN</span>
             <input id="resetPinInput" type="password" inputmode="numeric" autocomplete="off">
@@ -551,7 +551,7 @@
     }
 
     async function showRelationAddError(message) {
-        const fallbackMessage = message || "관계를 추가하지 못했습니다. 다시 시도해 주세요.";
+        const fallbackMessage = message || "관계를 추가하지 못했습니다. 다시 확인해 주세요.";
         if (window.showAppAlert) {
             await window.showAppAlert({ title: "관계를 추가하지 못했어요", message: fallbackMessage, confirmText: "확인" });
         } else {
@@ -680,7 +680,7 @@
             statusResponse = await fetch(checkUrl, { headers: { "Accept": "application/json" } });
             statusResult = await statusResponse.json();
         } catch (error) {
-            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 시도해 주세요.", confirmText: "확인" });
+            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 확인해 주세요.", confirmText: "확인" });
             return;
         }
         if (!statusResponse.ok || !statusResult.success) {
@@ -708,7 +708,7 @@
             response = await fetch(deleteUrl, { method: "POST", headers: { "Accept": "application/json" } });
             result = await response.json();
         } catch (error) {
-            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 시도해 주세요.", confirmText: "확인" });
+            await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: "관계를 삭제하는 중 오류가 발생했습니다.\n다시 확인해 주세요.", confirmText: "확인" });
             return;
         }
         if (!response.ok || !result.success) {
