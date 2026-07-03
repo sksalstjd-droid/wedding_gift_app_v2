@@ -66,6 +66,7 @@ def active_gifts_query(event: Event):
 
 
 def next_envelope_no(event: Event, side: str) -> int:
+    # Server-side helper for the lowest unused number; input defaults intentionally follow device-local numbering.
     used_rows = (
         active_gifts_query(event)
         .with_entities(Gift.envelope_no)
@@ -203,6 +204,7 @@ def input_page(event_code: str):
     next_side = request.args.get("next_side", ordered_sides[0])
     if next_side not in {"a", "b"}:
         next_side = ordered_sides[0]
+    # Keep the input screen on each device's last-saved number flow so multiple users can split envelope ranges.
     next_by_side = {"a": 1, "b": 1}
     next_no = request.args.get("next_no") or "1"
     recent_gifts = active_gifts_query(event).order_by(Gift.created_at.desc(), Gift.id.desc()).limit(5).all()
@@ -223,7 +225,6 @@ def input_page(event_code: str):
         next_side=next_side,
         next_no=next_no,
         next_envelope_by_side=next_by_side,
-        relation_options=get_relation_options(event),
         relation_categories=get_active_relationship_categories(event),
         max_relation_name_length=MAX_RELATION_NAME_LENGTH,
         side_options=side_options(event),
@@ -243,7 +244,6 @@ def records(event_code: str):
         event=event,
         gifts=gifts,
         relation_filter_options=get_relation_filter_options(event),
-        relation_options=get_relation_options(event),
         side_options=side_options(event),
         side_order=event.ordered_sides(),
     )
@@ -560,6 +560,7 @@ def summary(event_code: str):
 @event_bp.route("/export")
 @require_event_input
 def export(event_code: str):
+    # Filename and A1 title intentionally avoid the admin-only event name; the workbook layout is user-confirmed.
     try:
         from openpyxl import Workbook
         from openpyxl.styles import Alignment, Border, Font, PatternFill, Side

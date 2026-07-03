@@ -27,23 +27,6 @@
     text-overflow: ellipsis;
 }
 
-.event-archived-banner {
-    width: min(100% - 28px, var(--content-max));
-    margin: 12px auto 0;
-    border: 1px solid #f0d6a5;
-    border-radius: var(--radius-md);
-    padding: 10px 12px;
-    background: #fff8e8;
-    color: #7a4b00;
-    font-size: 12px;
-    line-height: 1.45;
-}
-
-.event-archived-banner strong,
-.event-archived-banner span {
-    display: block;
-}
-
 .archived-readonly-card {
     display: grid;
     gap: 8px;
@@ -61,26 +44,6 @@
     color: var(--muted);
     font-size: 13px;
     font-weight: 800;
-}
-
-.archived-action-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 4px;
-}
-
-.archived-action-row a {
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background: var(--primary);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 950;
-    text-decoration: none;
 }
 
 .operation-manage-item + .operation-manage-item {

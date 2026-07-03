@@ -455,6 +455,7 @@
     } else {
         const savedNo = Number(pageParams.get("saved_no"));
         if (Number.isInteger(savedNo) && savedNo > 0) {
+            // Only a successful save updates the device-local envelope flow; failed duplicates keep the current number.
             localStorage.setItem(envelopeStorageKey(selectedSide()), String(savedNo));
             pageParams.delete("saved_no");
             const queryString = pageParams.toString();

@@ -26,6 +26,7 @@
 {% endblock %}
 
 {% block content %}
+{# Consume input-mode flash messages here so redirects do not leave stale toasts for the next page. #}
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
         <div class="event-toast-stack" aria-live="polite">

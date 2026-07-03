@@ -10,6 +10,7 @@ MAX_RELATION_NAME_LENGTH = 7
 
 
 def normalize_relation(value: str | None) -> str | None:
+    # Relationship names are stored without whitespace; "미분류" is display-only, never a Gift.relation value.
     text = re.sub(r"\s+", "", (value or "").strip())
     if text == UNCLASSIFIED_LABEL:
         return None
@@ -138,6 +139,7 @@ def deactivate_relationship_category(
     *,
     actor_name: str | None = None,
 ) -> tuple[RelationshipCategory | None, int]:
+    # Deleting a relationship removes the button and returns existing active gifts to the unclassified state.
     relation_name = normalize_relation(name)
     if relation_name is None:
         return None, 0

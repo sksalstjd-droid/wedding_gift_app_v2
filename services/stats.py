@@ -33,6 +33,7 @@ def _relation_sort_key(relation_order: list[str] | None):
 
 
 def build_event_stats(event: Event, *, relation_order: list[str] | None = None) -> dict:
+    # Shared by input-mode summary and admin stats so both screens use the same calculation rules.
     active_gifts = Gift.query.filter(Gift.event_id == event.id, Gift.deleted_at.is_(None)).all()
     total_count = len(active_gifts)
     total_amount = sum(gift.amount for gift in active_gifts)
