@@ -205,6 +205,16 @@ def input_page(event_code: str):
     next_by_side = {"a": 1, "b": 1}
     next_no = request.args.get("next_no") or "1"
     recent_gifts = active_gifts_query(event).order_by(Gift.created_at.desc(), Gift.id.desc()).limit(5).all()
+    used_envelope_numbers_by_side = {
+        side: [
+            row.envelope_no
+            for row in active_gifts_query(event)
+            .filter(Gift.side == side)
+            .with_entities(Gift.envelope_no)
+            .all()
+        ]
+        for side in ("a", "b")
+    }
     return render_template(
         "event/input.html",
         event=event,
@@ -217,6 +227,7 @@ def input_page(event_code: str):
         max_relation_name_length=MAX_RELATION_NAME_LENGTH,
         side_options=side_options(event),
         recent_gifts=recent_gifts,
+        used_envelope_numbers_by_side=used_envelope_numbers_by_side,
     )
 
 

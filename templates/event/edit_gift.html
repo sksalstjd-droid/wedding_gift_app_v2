@@ -74,7 +74,16 @@
             </div>
 
             <div class="edit-field wide-field">
-                <span>관계</span>
+                <div class="edit-relation-title-row">
+                    <span>관계</span>
+                    <button type="button" class="relation-help-button" data-relation-help-button aria-label="관계 도움말" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 10.8v5" />
+                            <path d="M12 7.6h.01" />
+                        </svg>
+                    </button>
+                </div>
                 <div class="edit-relation-grid" id="editRelationGrid">
                     {% for category in relation_categories %}
                         <input type="radio" id="edit_relation_{{ category.id }}" name="relation" class="edit-relation-radio" value="{{ category.name }}" {% if gift.relation == category.name %}checked{% endif %}>
@@ -87,6 +96,11 @@
                         >{{ category.name }}</label>
                     {% endfor %}
                 </div>
+            </div>
+
+            <div class="relation-help-popover" data-relation-help-popover hidden>
+                <p>새 관계는 + 추가로 만들 수 있습니다.</p>
+                <p>관계 버튼은 길게 눌러 삭제합니다.</p>
             </div>
 
             <div class="edit-field wide-field">
@@ -148,6 +162,8 @@
     const editRelationGrid = document.getElementById("editRelationGrid");
     const editRelationCustomInput = document.getElementById("editRelationCustomInput");
     const editRelationAddButton = document.getElementById("editRelationAddButton");
+    const relationHelpButtons = Array.from(document.querySelectorAll("[data-relation-help-button]"));
+    const relationHelpPopover = document.querySelector("[data-relation-help-popover]");
     const relationLongPressDuration = 1200;
     let relationLongPressTimer = null;
 
@@ -310,6 +326,50 @@
     }
     getRelationRadios().forEach((radio) => radio.addEventListener("change", clearRelationCustomInput));
     if (editRelationAddButton) editRelationAddButton.addEventListener("click", applyAddedRelation);
+
+    function closeRelationHelp() {
+        if (!relationHelpPopover) return;
+        relationHelpPopover.hidden = true;
+        relationHelpButtons.forEach((button) => button.setAttribute("aria-expanded", "false"));
+    }
+
+    function openRelationHelp(button) {
+        if (!relationHelpPopover) return;
+        const rect = button.getBoundingClientRect();
+        const edgePadding = 6;
+        const popoverMaxWidth = Math.min(272, window.innerWidth - edgePadding * 2);
+        const rightSideLeft = rect.right + 5;
+        relationHelpPopover.style.width = "";
+        relationHelpPopover.style.maxWidth = `${popoverMaxWidth}px`;
+        relationHelpPopover.hidden = false;
+        const popoverWidth = relationHelpPopover.offsetWidth;
+        const left = Math.min(
+            Math.max(edgePadding, rightSideLeft),
+            Math.max(edgePadding, window.innerWidth - popoverWidth - edgePadding)
+        );
+        relationHelpPopover.style.left = `${left}px`;
+        relationHelpPopover.style.top = `${rect.top + window.scrollY}px`;
+        relationHelpButtons.forEach((item) => item.setAttribute("aria-expanded", item === button ? "true" : "false"));
+    }
+
+    relationHelpButtons.forEach((button) => {
+        button.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (relationHelpPopover && !relationHelpPopover.hidden && button.getAttribute("aria-expanded") === "true") {
+                closeRelationHelp();
+                return;
+            }
+            openRelationHelp(button);
+        });
+    });
+    document.addEventListener("click", (event) => {
+        if (event.target.closest("[data-relation-help-button]") || event.target.closest("[data-relation-help-popover]")) return;
+        closeRelationHelp();
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeRelationHelp();
+    });
 
     const editTicketInput = document.getElementById("editTicketInput");
     const editTicketMinus = document.getElementById("editTicketMinus");

@@ -196,8 +196,8 @@
 }
 
 .envelope-prefix {
-    flex: 0 0 54px;
-    width: 54px;
+    flex: 0 0 76px;
+    width: 76px;
     height: 100%;
     border-right: 1px solid var(--line);
     background: var(--surface-primary-soft);
@@ -205,9 +205,22 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 6px;
     font-size: 13px;
     font-weight: 900;
     white-space: nowrap;
+}
+
+.envelope-edit-icon {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.72;
 }
 
 .envelope-prefix.bride-prefix {
@@ -358,7 +371,17 @@
 }
 
 .relation-title {
-    height: 34px;
+    min-height: 34px;
+    height: auto;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 1px;
+}
+
+.relation-title .relation-help-button {
+    margin-left: -2px;
 }
 
 .relation-buttons {
@@ -638,5 +661,16 @@
     .compact-relation-buttons .relation-button {
         min-width: 0;
         font-size: 12px;
+    }
+
+    .envelope-prefix {
+        flex-basis: 76px;
+        width: 76px;
+        gap: 5px;
+    }
+
+    .envelope-edit-icon {
+        width: 14px;
+        height: 14px;
     }
 }

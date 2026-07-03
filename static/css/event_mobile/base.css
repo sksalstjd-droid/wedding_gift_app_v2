@@ -568,3 +568,75 @@ textarea {
     color: #fff;
     box-shadow: 0 5px 12px rgba(217, 83, 79, 0.16);
 }
+
+.relation-help-button {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition:
+        background var(--ease),
+        border-color var(--ease),
+        color var(--ease),
+        transform var(--ease);
+}
+
+.relation-help-button svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.relation-help-button[aria-expanded="true"] {
+    background: var(--surface-primary-soft);
+    color: var(--primary-dark);
+}
+
+.relation-help-button:focus-visible {
+    outline: 2px solid rgba(216, 111, 136, 0.38);
+    outline-offset: 2px;
+}
+
+.relation-help-button:active {
+    transform: scale(0.96);
+}
+
+.relation-help-popover {
+    position: absolute;
+    z-index: 120;
+    width: fit-content;
+    max-width: min(272px, calc(100vw - 48px));
+    border: 1px solid rgba(226, 205, 202, 0.9);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.98);
+    color: #4a3f3b;
+    box-shadow: 0 9px 22px rgba(80, 50, 40, 0.11);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.relation-help-popover[hidden] {
+    display: none;
+}
+
+.relation-help-popover p {
+    margin: 0;
+}
+
+.relation-help-popover p + p {
+    margin-top: 4px;
+}

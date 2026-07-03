@@ -228,6 +228,20 @@
     gap: 8px;
 }
 
+.edit-relation-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.edit-relation-title-row .relation-help-button {
+    width: 30px;
+    height: 30px;
+}
+
 .edit-ticket-control {
     display: grid;
     grid-template-columns: 56px 1fr 56px;

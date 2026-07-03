@@ -82,7 +82,13 @@
                         class="envelope-prefix {{ 'groom-prefix' if next_side == 'b' else 'bride-prefix' }}"
                         id="envelopePrefix"
                         aria-label="봉투번호 수정"
-                    >#{{ next_no }}</button>
+                    >
+                        <span id="envelopePrefixText">#{{ next_no }}</span>
+                        <svg class="envelope-edit-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M16.9 4.6a1.7 1.7 0 0 1 2.4 2.4L8.8 17.5 5 18.3l.8-3.8L16.9 4.6Z" />
+                            <path d="m15.5 6 2.5 2.5" />
+                        </svg>
+                    </button>
                     <input
                         type="text"
                         id="name"
@@ -152,7 +158,16 @@
             </div>
 
             <div class="compact-relation-block">
-                <div class="compact-label relation-title">관계</div>
+                <div class="compact-label relation-title">
+                    <span>관계</span>
+                    <button type="button" class="relation-help-button" data-relation-help-button aria-label="관계 도움말" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="12" r="9" />
+                            <path d="M12 10.8v5" />
+                            <path d="M12 7.6h.01" />
+                        </svg>
+                    </button>
+                </div>
                 <div class="relation-buttons compact-relation-buttons">
                     {% for category in relation_categories %}
                         <input type="radio" id="relation_{{ category.id }}" name="relation_preset" value="{{ category.name }}">
@@ -197,6 +212,11 @@
                     tabindex="-1"
                 >
             </div>
+        </div>
+
+        <div class="relation-help-popover" data-relation-help-popover hidden>
+            <p>새 관계는 + 추가로 만들 수 있습니다.</p>
+            <p>관계 버튼은 길게 눌러 삭제합니다.</p>
         </div>
 
         <div class="fixed-submit-area">
@@ -292,7 +312,7 @@
             <div class="app-modal-icon" aria-hidden="true">#</div>
             <h3 class="app-modal-title" id="envelopeModalTitle">봉투번호 입력</h3>
         </div>
-        <p class="app-modal-message">현재 선택한 구분의 봉투번호를 입력하세요.</p>
+        <p class="app-modal-message">봉투번호는 직접 입력할 수 있습니다.<br>이미 사용 중인 번호는 입력할 수 없습니다.</p>
         <label class="envelope-modal-input-wrap">
             <span>#</span>
             <input id="envelopeModalInput" type="text" inputmode="numeric" autocomplete="off" pattern="[0-9]*">
@@ -375,14 +395,18 @@
     const relationAddNotice = document.getElementById("relationAddNotice");
     const relationAddUrl = relationAddRow?.dataset.relationAddUrl || "";
     const relationNameMaxLength = Number(relationCustomInput?.dataset.maxLength || 7);
+    const relationHelpButtons = Array.from(document.querySelectorAll("[data-relation-help-button]"));
+    const relationHelpPopover = document.querySelector("[data-relation-help-popover]");
     let relationLongPressTimer = null;
     const envelopeNoInput = document.getElementById("envelopeNoInput");
     const envelopePrefix = document.getElementById("envelopePrefix");
+    const envelopePrefixText = document.getElementById("envelopePrefixText");
     const envelopeModal = document.getElementById("envelopeModal");
     const envelopeModalInput = document.getElementById("envelopeModalInput");
     const envelopeModalError = document.getElementById("envelopeModalError");
     const envelopeModalCancel = document.getElementById("envelopeModalCancel");
     const envelopeModalApply = document.getElementById("envelopeModalApply");
+    let envelopeModalErrorTimer = null;
     const resetModal = document.getElementById("resetModal");
     const resetPinInput = document.getElementById("resetPinInput");
     const resetPinHidden = document.getElementById("resetPinHidden");
@@ -393,6 +417,7 @@
     const archivePinHidden = document.getElementById("archivePinHidden");
     const archivePinError = document.getElementById("archivePinError");
     const archiveEventForm = document.getElementById("archiveEventForm");
+    const usedEnvelopeNumbersBySide = {{ used_envelope_numbers_by_side|tojson }};
 
     function selectedSide() {
         return document.querySelector("input[name='side']:checked")?.value || "a";
@@ -405,7 +430,14 @@
     function setEnvelopeNo(value) {
         const nextValue = String(value || "1");
         envelopeNoInput.value = nextValue;
-        envelopePrefix.textContent = `#${nextValue}`;
+        if (envelopePrefixText) {
+            envelopePrefixText.textContent = `#${nextValue}`;
+        }
+    }
+
+    function isEnvelopeNoUsed(side, value) {
+        const usedNumbers = usedEnvelopeNumbersBySide?.[side] || [];
+        return usedNumbers.map(Number).includes(Number(value));
     }
 
     function suggestedEnvelopeNo(side) {
@@ -755,6 +787,47 @@
         relationCustomInput.select();
     });
 
+    function closeRelationHelp() {
+        if (!relationHelpPopover) return;
+        relationHelpPopover.hidden = true;
+        relationHelpButtons.forEach((button) => button.setAttribute("aria-expanded", "false"));
+    }
+
+    function openRelationHelp(button) {
+        if (!relationHelpPopover) return;
+        const rect = button.getBoundingClientRect();
+        const popoverWidth = Math.min(272, window.innerWidth - 48);
+        const left = Math.min(
+            Math.max(12, rect.left),
+            Math.max(12, window.innerWidth - popoverWidth - 12)
+        );
+        relationHelpPopover.style.width = "";
+        relationHelpPopover.style.maxWidth = `${popoverWidth}px`;
+        relationHelpPopover.style.left = `${left}px`;
+        relationHelpPopover.style.top = `${rect.bottom + window.scrollY + 8}px`;
+        relationHelpPopover.hidden = false;
+        relationHelpButtons.forEach((item) => item.setAttribute("aria-expanded", item === button ? "true" : "false"));
+    }
+
+    relationHelpButtons.forEach((button) => {
+        button.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (relationHelpPopover && !relationHelpPopover.hidden && button.getAttribute("aria-expanded") === "true") {
+                closeRelationHelp();
+                return;
+            }
+            openRelationHelp(button);
+        });
+    });
+    document.addEventListener("click", (event) => {
+        if (event.target.closest("[data-relation-help-button]") || event.target.closest("[data-relation-help-popover]")) return;
+        closeRelationHelp();
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeRelationHelp();
+    });
+
     document.querySelectorAll('input[name="side"]').forEach((sideRadio) => {
         sideRadio.addEventListener("change", function () {
             setEnvelopeNo(suggestedEnvelopeNo(sideRadio.value));
@@ -765,7 +838,7 @@
 
     function openEnvelopeModal() {
         envelopeModalInput.value = envelopeNoInput.value || "1";
-        envelopeModalError.hidden = true;
+        hideEnvelopeModalError();
         envelopeModal.hidden = false;
         setTimeout(() => {
             envelopeModalInput.focus();
@@ -774,14 +847,44 @@
     }
 
     function closeEnvelopeModal({ focusName = true } = {}) {
+        hideEnvelopeModalError();
         envelopeModal.hidden = true;
         if (focusName) nameInput.focus();
+    }
+
+    function hideEnvelopeModalError() {
+        if (envelopeModalErrorTimer) {
+            window.clearTimeout(envelopeModalErrorTimer);
+            envelopeModalErrorTimer = null;
+        }
+        envelopeModalError.hidden = true;
+    }
+
+    function showEnvelopeModalError(message, { autoHide = false } = {}) {
+        if (envelopeModalErrorTimer) {
+            window.clearTimeout(envelopeModalErrorTimer);
+            envelopeModalErrorTimer = null;
+        }
+        envelopeModalError.textContent = message;
+        envelopeModalError.hidden = false;
+        if (autoHide) {
+            envelopeModalErrorTimer = window.setTimeout(() => {
+                envelopeModalError.hidden = true;
+                envelopeModalErrorTimer = null;
+            }, 1500);
+        }
     }
 
     function applyEnvelopeModal() {
         const nextNo = Number(envelopeModalInput.value.trim());
         if (!Number.isInteger(nextNo) || nextNo <= 0) {
-            envelopeModalError.hidden = false;
+            showEnvelopeModalError("1 이상의 숫자를 입력해 주세요.");
+            envelopeModalInput.focus();
+            envelopeModalInput.select();
+            return;
+        }
+        if (isEnvelopeNoUsed(selectedSide(), nextNo)) {
+            showEnvelopeModalError("이 번호는 이미 사용 중입니다.", { autoHide: true });
             envelopeModalInput.focus();
             envelopeModalInput.select();
             return;
@@ -805,6 +908,7 @@
             closeEnvelopeModal({ focusName: false });
         }
     });
+    envelopeModalInput.addEventListener("input", hideEnvelopeModalError);
 
     document.getElementById("openResetModal").addEventListener("click", () => {
         resetPinInput.value = "";
