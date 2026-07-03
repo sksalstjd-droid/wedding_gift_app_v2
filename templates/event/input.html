@@ -594,6 +594,8 @@
     }
 
     async function addRelationFromInput() {
+        // Input mode persists new relationships immediately so field users do not lose buttons after refresh.
+        // This intentionally differs from edit mode, which keeps new relationships temporary until the form is saved.
         if (!relationCustomInput) return;
         const relationName = normalizeRelationName(relationCustomInput.value);
         if (!relationName) return;
@@ -672,6 +674,8 @@
     }
 
     function updateRecentCardsForDeletedRelation(relationName) {
+        // Input-only cleanup: visible recent cards should reflect deleted relationships as unclassified immediately.
+        // The saved Gift.relation value is still cleared server-side; "미분류" remains display-only.
         const deletedKey = relationCompareKey(relationName);
         if (!deletedKey) return;
 
@@ -805,6 +809,8 @@
     }
 
     function openRelationHelp(button) {
+        // Input popovers are positioned below the icon; edit mode positions them to the side.
+        // If this is shared later, keep the placement as an explicit option.
         if (!relationHelpPopover) return;
         const rect = button.getBoundingClientRect();
         const popoverWidth = Math.min(272, window.innerWidth - 48);

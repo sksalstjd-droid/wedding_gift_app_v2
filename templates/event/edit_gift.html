@@ -163,6 +163,8 @@
         return radio;
     }
     function applyAddedRelation() {
+        // Edit mode adds a temporary option inside this form first; the relationship is persisted on save.
+        // Do not switch this to input mode's immediate server-save flow without rechecking edit UX.
         if (!editRelationCustomInput) return;
         const relationName = editRelationCustomInput.value.trim();
         if (!relationName) {
@@ -232,6 +234,7 @@
             await window.showAppAlert({ title: "관계를 삭제하지 못했어요", message: result.message || "현재 이 관계를 삭제할 수 없습니다.", confirmText: "확인" });
             return;
         }
+        // Edit-only cleanup: remove the option from the current form. Input mode also updates recent cards.
         removeRelationOption(label);
     }
     function handleRelationLongPress(label) {
@@ -297,6 +300,8 @@
     }
 
     function openRelationHelp(button) {
+        // Edit popovers are positioned to the right of the icon; input mode uses a below-icon placement.
+        // If this is shared later, keep the placement as an explicit option.
         if (!relationHelpPopover) return;
         const rect = button.getBoundingClientRect();
         const edgePadding = 6;
