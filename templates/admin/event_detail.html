@@ -65,7 +65,7 @@ async function copyText(text) {
     if (!ok) throw new Error("copy failed");
 }
 
-document.querySelectorAll(".summary-bar-fill[data-percent]").forEach((bar) => {
+document.querySelectorAll(".admin-stats-bar-fill[data-percent]").forEach((bar) => {
     const percent = Math.min(100, Math.max(0, Number(bar.dataset.percent || "0")));
     bar.style.width = `${percent}%`;
 });
@@ -139,7 +139,10 @@ document.querySelectorAll("[data-log-row].is-expandable").forEach((row) => {
             }
         });
 
+        let firstVisibleGroup = null;
+
         dateGroups.forEach((group) => {
+            group.classList.remove("is-first-visible-group");
             const groupRows = Array.from(group.querySelectorAll("[data-log-row]"));
             let firstVisibleRow = null;
 
@@ -153,10 +156,17 @@ document.querySelectorAll("[data-log-row].is-expandable").forEach((row) => {
 
             if (firstVisibleRow) {
                 firstVisibleRow.classList.add("is-first-visible");
+                if (!firstVisibleGroup) {
+                    firstVisibleGroup = group;
+                }
             }
 
             group.hidden = !firstVisibleRow;
         });
+
+        if (firstVisibleGroup) {
+            firstVisibleGroup.classList.add("is-first-visible-group");
+        }
 
         if (emptyFilter) {
             emptyFilter.hidden = totalVisible > 0;

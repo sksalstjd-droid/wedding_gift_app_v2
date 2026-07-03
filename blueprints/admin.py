@@ -17,6 +17,7 @@ from services.audit import (
 )
 from services.event_codes import generate_event_code
 from services.security import hash_secret, is_safe_next_url, require_system_admin
+from services.stats import build_event_stats
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -28,80 +29,6 @@ def current_side_order(event: Event) -> str:
 
 def normalize_side_order(side_order: str | None) -> str:
     return "groom_first" if side_order == "groom_first" else "bride_first"
-
-
-def event_stats(event: Event) -> dict:
-    active_gifts = Gift.query.filter(Gift.event_id == event.id, Gift.deleted_at.is_(None)).all()
-    total_count = len(active_gifts)
-    total_amount = sum(gift.amount for gift in active_gifts)
-    total_tickets = sum(gift.meal_ticket_count for gift in active_gifts)
-    side_stats = []
-    for side in event.ordered_sides():
-        side_gifts = [gift for gift in active_gifts if gift.side == side]
-        side_stats.append(
-            {
-                "label": event.side_label(side),
-                "count": len(side_gifts),
-                "amount": sum(gift.amount for gift in side_gifts),
-                "tickets": sum(gift.meal_ticket_count for gift in side_gifts),
-            }
-        )
-
-    relation_stats_by_name = {}
-    for gift in active_gifts:
-        relation_name = (gift.relation or "").strip() or "미분류"
-        relation_stats_by_name.setdefault(relation_name, {"name": relation_name, "count": 0, "amount": 0, "tickets": 0})
-        relation_stats_by_name[relation_name]["count"] += 1
-        relation_stats_by_name[relation_name]["amount"] += gift.amount
-        relation_stats_by_name[relation_name]["tickets"] += gift.meal_ticket_count
-    relation_stats = sorted(relation_stats_by_name.values(), key=lambda row: (row["name"] == "미분류", row["name"]))
-
-    amount_buckets = [
-        {"label": "10만원 미만", "count": 0},
-        {"label": "10만원대", "count": 0},
-        {"label": "20만원대", "count": 0},
-        {"label": "30만원대", "count": 0},
-        {"label": "40만원대", "count": 0},
-        {"label": "50만원 이상", "count": 0},
-    ]
-    for gift in active_gifts:
-        if gift.amount < 100000:
-            amount_buckets[0]["count"] += 1
-        elif gift.amount < 200000:
-            amount_buckets[1]["count"] += 1
-        elif gift.amount < 300000:
-            amount_buckets[2]["count"] += 1
-        elif gift.amount < 400000:
-            amount_buckets[3]["count"] += 1
-        elif gift.amount < 500000:
-            amount_buckets[4]["count"] += 1
-        else:
-            amount_buckets[5]["count"] += 1
-    max_amount_bucket_count = max([bucket["count"] for bucket in amount_buckets] or [0])
-    for bucket in amount_buckets:
-        bucket["percent"] = round(bucket["count"] / max_amount_bucket_count * 100) if max_amount_bucket_count else 0
-
-    ticket_stats_by_count = {}
-    for gift in active_gifts:
-        ticket_stats_by_count[gift.meal_ticket_count] = ticket_stats_by_count.get(gift.meal_ticket_count, 0) + 1
-    ticket_stats = [
-        {"label": f"{ticket_count}장", "count": count}
-        for ticket_count, count in sorted(ticket_stats_by_count.items())
-    ]
-    max_ticket_count = max([row["count"] for row in ticket_stats] or [0])
-    for row in ticket_stats:
-        row["percent"] = round(row["count"] / max_ticket_count * 100) if max_ticket_count else 0
-
-    return {
-        "count": total_count,
-        "amount": total_amount,
-        "tickets": total_tickets,
-        "average": total_amount // total_count if total_count else 0,
-        "side_stats": side_stats,
-        "relation_stats": relation_stats,
-        "amount_buckets": amount_buckets,
-        "ticket_stats": ticket_stats,
-    }
 
 
 LOG_ACTION_LABELS = {
@@ -340,7 +267,7 @@ def event_detail(event_id: int):
     valid_tabs = {"overview", "settings", "stats", "logs", "status"}
     if tab not in valid_tabs:
         tab = "overview"
-    stats = event_stats(event)
+    stats = build_event_stats(event)
     recent_gifts = (
         Gift.query.filter(Gift.event_id == event.id, Gift.deleted_at.is_(None))
         .order_by(Gift.created_at.desc(), Gift.id.desc())

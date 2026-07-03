@@ -1,5 +1,4 @@
 from io import BytesIO
-from types import SimpleNamespace
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, send_file, session, url_for
 from sqlalchemy import or_
@@ -25,6 +24,7 @@ from services.security import (
     set_event_auth,
     verify_secret,
 )
+from services.stats import build_event_stats
 
 DEFAULT_RELATIONS = ["가족", "친척", "친구", "직장", "지인", "기타"]
 
@@ -509,86 +509,16 @@ def delete_relationship_category(event_code: str, category_id: int):
 @require_event_input
 def summary(event_code: str):
     event = get_event_or_404(event_code)
-    gifts = active_gifts_query(event).all()
-    total_amount = sum(g.amount for g in gifts)
-    total_count = len(gifts)
-    total_tickets = sum(g.meal_ticket_count for g in gifts)
-    average = total_amount // total_count if total_count else 0
-
-    side_stats = []
-    for side in event.ordered_sides():
-        side_gifts = [gift for gift in gifts if gift.side == side]
-        side_stats.append(
-            {
-                "side": event.side_label(side),
-                "count": len(side_gifts),
-                "amount": sum(gift.amount for gift in side_gifts),
-                "tickets": sum(gift.meal_ticket_count for gift in side_gifts),
-            }
-        )
-
-    relation_sort_order = {name: index for index, name in enumerate(relation_options(event))}
-    relation_stats_by_name = {}
-    for gift in gifts:
-        name = (gift.relation or "").strip() or "미분류"
-        relation_stats_by_name.setdefault(name, {"name": name, "count": 0, "amount": 0, "tickets": 0})
-        relation_stats_by_name[name]["count"] += 1
-        relation_stats_by_name[name]["amount"] += gift.amount
-        relation_stats_by_name[name]["tickets"] += gift.meal_ticket_count
-    relation_stats = sorted(
-        relation_stats_by_name.values(),
-        key=lambda row: (9999 if row["name"] == "미분류" else relation_sort_order.get(row["name"], 5000), row["name"]),
-    )
-
-    amount_buckets = [
-        {"label": "10만원 미만", "count": 0},
-        {"label": "10만원대", "count": 0},
-        {"label": "20만원대", "count": 0},
-        {"label": "30만원대", "count": 0},
-        {"label": "40만원대", "count": 0},
-        {"label": "50만원 이상", "count": 0},
-    ]
-    for gift in gifts:
-        if gift.amount < 100000:
-            amount_buckets[0]["count"] += 1
-        elif gift.amount < 200000:
-            amount_buckets[1]["count"] += 1
-        elif gift.amount < 300000:
-            amount_buckets[2]["count"] += 1
-        elif gift.amount < 400000:
-            amount_buckets[3]["count"] += 1
-        elif gift.amount < 500000:
-            amount_buckets[4]["count"] += 1
-        else:
-            amount_buckets[5]["count"] += 1
-    max_amount_bucket_count = max([bucket["count"] for bucket in amount_buckets] or [0])
-    for bucket in amount_buckets:
-        bucket["percent"] = round(bucket["count"] / max_amount_bucket_count * 100) if max_amount_bucket_count else 0
-
-    ticket_stats_by_count = {}
-    for gift in gifts:
-        ticket_stats_by_count[gift.meal_ticket_count] = ticket_stats_by_count.get(gift.meal_ticket_count, 0) + 1
-    ticket_stats = [
-        {"label": f"{ticket_count}장", "count": count}
-        for ticket_count, count in sorted(ticket_stats_by_count.items())
-    ]
-    max_ticket_count = max([row["count"] for row in ticket_stats] or [0])
-    for row in ticket_stats:
-        row["percent"] = round(row["count"] / max_ticket_count * 100) if max_ticket_count else 0
+    stats = build_event_stats(event, relation_order=relation_options(event))
 
     return render_template(
         "event/summary.html",
         event=event,
-        summary=SimpleNamespace(
-            total_amount=total_amount,
-            total_count=total_count,
-            total_tickets=total_tickets,
-            average_amount=average,
-        ),
-        relation_stats=relation_stats,
-        amount_buckets=amount_buckets,
-        ticket_stats=ticket_stats,
-        side_stats=side_stats,
+        summary=stats,
+        relation_stats=stats["relation_stats"],
+        amount_buckets=stats["amount_buckets"],
+        ticket_stats=stats["ticket_stats"],
+        side_stats=stats["side_stats"],
     )
 
 
