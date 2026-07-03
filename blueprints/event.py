@@ -1,4 +1,5 @@
 from io import BytesIO
+from zoneinfo import ZoneInfo
 
 from flask import Blueprint, flash, jsonify, redirect, render_template, request, send_file, session, url_for
 from sqlalchemy import or_
@@ -586,7 +587,7 @@ def export(event_code: str):
     formula_end_row = max(data_start_row, data_end_row)
     headers = ["구분", "봉투번호", "이름", "금액", "식권", "관계", "메모", "입력시간", "수정시간"]
 
-    ws["A1"] = event.event_name
+    ws["A1"] = "축의금 내역"
     ws.merge_cells("A1:I1")
     ws["A1"].font = Font(bold=True, size=15, color="222222")
     ws["A1"].alignment = Alignment(vertical="center")
@@ -664,5 +665,6 @@ def export(event_code: str):
     output = BytesIO()
     wb.save(output)
     output.seek(0)
-    filename = f"축의금_내역_{event.event_name}.xlsx"
+    timestamp = utc_now().astimezone(ZoneInfo("Asia/Seoul")).strftime("%Y%m%d_%H%M")
+    filename = f"축의금_내역_{timestamp}.xlsx"
     return send_file(output, as_attachment=True, download_name=filename, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
