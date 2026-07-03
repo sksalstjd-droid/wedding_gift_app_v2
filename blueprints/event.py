@@ -194,7 +194,7 @@ def input_page(event_code: str):
 
         duplicate = active_gifts_query(event).filter_by(side=side, envelope_no=envelope_no).first()
         if duplicate:
-            flash(f"이미 입력된 봉투번호입니다. {event.side_label(side)} #{envelope_no}은 이미 등록되어 있어요. 번호를 확인해 주세요.", "error")
+            flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호로 바꿔 주세요.", "error")
             return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_no))
 
         gift = Gift(
@@ -221,11 +221,11 @@ def input_page(event_code: str):
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            flash(f"이미 입력된 봉투번호입니다. {event.side_label(side)} #{envelope_no}은 이미 등록되어 있어요. 번호를 확인해 주세요.", "error")
+            flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호로 바꿔 주세요.", "error")
             return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_no))
 
         flash(f"{event.side_label(side)} #{envelope_no} 저장 완료", "success")
-        return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side))
+        return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, saved_no=envelope_no))
 
     ordered_sides = event.ordered_sides()
     next_side = request.args.get("next_side", ordered_sides[0])

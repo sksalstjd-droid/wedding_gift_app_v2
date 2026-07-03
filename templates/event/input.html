@@ -413,13 +413,24 @@
         }, 250);
     }
 
-    if (new URLSearchParams(location.search).get("reset") === "1") {
+    const pageParams = new URLSearchParams(location.search);
+    if (pageParams.get("reset") === "1") {
         localStorage.removeItem(envelopeStorageKey("a"));
         localStorage.removeItem(envelopeStorageKey("b"));
         setEnvelopeNo("1");
         window.history.replaceState(null, "", location.pathname);
-    } else if (!new URLSearchParams(location.search).has("next_no")) {
-        setEnvelopeNo(suggestedEnvelopeNo(selectedSide()));
+    } else {
+        const savedNo = Number(pageParams.get("saved_no"));
+        if (Number.isInteger(savedNo) && savedNo > 0) {
+            localStorage.setItem(envelopeStorageKey(selectedSide()), String(savedNo));
+            pageParams.delete("saved_no");
+            const queryString = pageParams.toString();
+            window.history.replaceState(null, "", `${location.pathname}${queryString ? `?${queryString}` : ""}`);
+        }
+
+        if (!pageParams.has("next_no")) {
+            setEnvelopeNo(suggestedEnvelopeNo(selectedSide()));
+        }
     }
 
     nameInput.addEventListener("focus", scrollQuickInputIntoView);
@@ -619,9 +630,6 @@
         document.querySelectorAll(".record-menu").forEach((menu) => { menu.open = false; });
     });
 
-    form.addEventListener("submit", () => {
-        localStorage.setItem(envelopeStorageKey(selectedSide()), envelopeNoInput.value || "0");
-    });
 })();
 </script>
 {% endif %}
