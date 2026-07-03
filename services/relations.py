@@ -7,6 +7,7 @@ from models import Event, Gift, RelationshipCategory, utc_now
 DEFAULT_RELATIONS = ["가족", "친척", "친구", "직장", "지인", "기타"]
 UNCLASSIFIED_LABEL = "미분류"
 MAX_RELATION_NAME_LENGTH = 7
+RELATION_NAME_LENGTH_MESSAGE = f"관계명은 {MAX_RELATION_NAME_LENGTH}자 이내로 입력해 주세요."
 
 
 def normalize_relation(value: str | None) -> str | None:

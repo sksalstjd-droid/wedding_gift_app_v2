@@ -27,6 +27,7 @@ from services.security import (
 )
 from services.relations import (
     MAX_RELATION_NAME_LENGTH,
+    RELATION_NAME_LENGTH_MESSAGE,
     deactivate_relationship_category,
     find_relationship_category,
     ensure_default_relationship_categories,
@@ -41,6 +42,13 @@ from services.relations import (
 from services.stats import build_event_stats
 
 event_bp = Blueprint("event", __name__, url_prefix="/e/<event_code>")
+
+INVALID_INPUT_PIN_MESSAGE = "입력 PIN이 올바르지 않습니다."
+
+
+def duplicate_envelope_message(side: str, envelope_no: int) -> str:
+    side_label = "신랑측" if side == "b" else "신부측"
+    return f"{side_label} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호로 바꿔 주세요."
 
 
 def get_event_or_404(event_code: str) -> Event:
@@ -110,7 +118,7 @@ def login(event_code: str):
             next_url = request.args.get("next")
             return redirect(next_url if is_safe_next_url(next_url) else url_for("event.input_page", event_code=event.event_code))
         else:
-            flash("입력 PIN이 올바르지 않습니다.", "error")
+            flash(INVALID_INPUT_PIN_MESSAGE, "error")
     return render_template("event/login.html", event=event)
 
 
@@ -148,7 +156,7 @@ def input_page(event_code: str):
         relation = normalize_relation(relation_custom or relation_preset)
         memo = request.form.get("memo", "").strip() or None
         if relation_name_too_long(relation):
-            flash("관계명은 7자 이내로 입력해 주세요.", "error")
+            flash(RELATION_NAME_LENGTH_MESSAGE, "error")
             return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_raw or "1"))
 
         try:
@@ -165,7 +173,7 @@ def input_page(event_code: str):
 
         duplicate = active_gifts_query(event).filter_by(side=side, envelope_no=envelope_no).first()
         if duplicate:
-            flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호로 바꿔 주세요.", "error")
+            flash(duplicate_envelope_message(side, envelope_no), "error")
             return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_no))
 
         gift = Gift(
@@ -194,7 +202,7 @@ def input_page(event_code: str):
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호로 바꿔 주세요.", "error")
+            flash(duplicate_envelope_message(side, envelope_no), "error")
             return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_no))
 
         flash("저장되었습니다.", "success")
@@ -227,6 +235,7 @@ def input_page(event_code: str):
         next_envelope_by_side=next_by_side,
         relation_categories=get_active_relationship_categories(event),
         max_relation_name_length=MAX_RELATION_NAME_LENGTH,
+        relation_name_length_message=RELATION_NAME_LENGTH_MESSAGE,
         side_options=side_options(event),
         recent_gifts=recent_gifts,
         used_envelope_numbers_by_side=used_envelope_numbers_by_side,
@@ -286,7 +295,7 @@ def edit_gift(event_code: str, gift_id: int):
             .first()
         )
         if duplicate:
-            flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투 번호를 입력해 주세요.", "error")
+            flash(duplicate_envelope_message(side, envelope_no), "error")
             return redirect(request.url)
 
         before_values = gift_update_values(gift)
@@ -299,7 +308,7 @@ def edit_gift(event_code: str, gift_id: int):
         relation_custom = request.form.get("relation_custom", "").strip()
         relation = normalize_relation(relation_custom or relation_preset)
         if relation_name_too_long(relation):
-            flash("관계명은 7자 이내로 입력해 주세요.", "error")
+            flash(RELATION_NAME_LENGTH_MESSAGE, "error")
             return redirect(request.url)
         gift.relation = relation
         gift.memo = request.form.get("memo", "").strip() or None
@@ -320,7 +329,7 @@ def edit_gift(event_code: str, gift_id: int):
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            flash(f"{event.side_label(side)} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호를 입력해 주세요.", "error")
+            flash(duplicate_envelope_message(side, envelope_no), "error")
             return redirect(request.url)
 
         flash("내역이 수정되었습니다.", "success")
@@ -349,7 +358,7 @@ def reset_event_data(event_code: str):
     input_pin = request.form.get("input_pin", "").strip()
     inputter_name = get_inputter_name(event_code)
     if not verify_secret(event.input_pin_hash, input_pin):
-        flash("입력 PIN이 올바르지 않습니다.", "error")
+        flash(f"{INVALID_INPUT_PIN_MESSAGE} 초기화하지 않았습니다.", "error")
         return redirect(url_for("event.input_page", event_code=event.event_code))
 
     now = utc_now()
@@ -387,7 +396,7 @@ def archive_event(event_code: str):
     input_pin = request.form.get("input_pin", "").strip()
     inputter_name = get_inputter_name(event_code)
     if not verify_secret(event.input_pin_hash, input_pin):
-        flash("입력 PIN이 올바르지 않습니다.", "error")
+        flash(f"{INVALID_INPUT_PIN_MESSAGE} 마감하지 않았습니다.", "error")
         return redirect(url_for("event.input_page", event_code=event.event_code))
 
     now = utc_now()
@@ -449,7 +458,7 @@ def add_relationship_category(event_code: str):
     if relation_name is None:
         return jsonify({"success": False, "message": ""}), 400
     if relation_name_too_long(relation_name):
-        return jsonify({"success": False, "message": "관계명은 7자 이내로 입력해 주세요."}), 400
+        return jsonify({"success": False, "message": RELATION_NAME_LENGTH_MESSAGE}), 400
 
     existing = find_relationship_category(event, relation_name)
     was_active = bool(existing and existing.is_active)
@@ -561,6 +570,9 @@ def summary(event_code: str):
 @require_event_input
 def export(event_code: str):
     # Filename and A1 title intentionally avoid the admin-only event name; the workbook layout is user-confirmed.
+    EXCEL_TITLE = "축의금 내역"
+    EXCEL_FILENAME_PREFIX = "축의금_내역"
+
     try:
         from openpyxl import Workbook
         from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -580,7 +592,7 @@ def export(event_code: str):
     wb.calculation.fullCalcOnLoad = True
     wb.calculation.forceFullCalc = True
     ws = wb.active
-    ws.title = "축의금 내역"
+    ws.title = EXCEL_TITLE
 
     header_row = 6
     data_start_row = header_row + 1
@@ -588,7 +600,7 @@ def export(event_code: str):
     formula_end_row = max(data_start_row, data_end_row)
     headers = ["구분", "봉투번호", "이름", "금액", "식권", "관계", "메모", "입력시간", "수정시간"]
 
-    ws["A1"] = "축의금 내역"
+    ws["A1"] = EXCEL_TITLE
     ws.merge_cells("A1:I1")
     ws["A1"].font = Font(bold=True, size=15, color="222222")
     ws["A1"].alignment = Alignment(vertical="center")
@@ -667,5 +679,5 @@ def export(event_code: str):
     wb.save(output)
     output.seek(0)
     timestamp = utc_now().astimezone(ZoneInfo("Asia/Seoul")).strftime("%Y%m%d_%H%M")
-    filename = f"축의금_내역_{timestamp}.xlsx"
+    filename = f"{EXCEL_FILENAME_PREFIX}_{timestamp}.xlsx"
     return send_file(output, as_attachment=True, download_name=filename, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")

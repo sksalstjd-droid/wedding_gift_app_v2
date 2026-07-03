@@ -189,6 +189,7 @@
                         placeholder="새 관계명"
                         autocomplete="off"
                         data-max-length="{{ max_relation_name_length }}"
+                        data-length-message="{{ relation_name_length_message }}"
                         tabindex="-1"
                     >
                     <button type="button" class="relation-add-button" id="relationAddButton">+ 추가</button>
@@ -544,7 +545,7 @@
     }
 
     async function showRelationLengthError() {
-        const message = "관계명은 7자 이내로 입력해 주세요.";
+        const message = relationCustomInput?.dataset.lengthMessage || "관계명을 다시 확인해 주세요.";
         if (window.showAppAlert) {
             await window.showAppAlert({ title: "관계를 추가하지 못했어요", message, confirmText: "확인" });
         } else {
