@@ -399,18 +399,27 @@ def record_relationship_category_deleted(
     actor_name: str | None,
     name: str | None,
     category_id: int | None = None,
+    affected_gift_count: int = 0,
     detail: str,
 ) -> None:
     clean_name = (name or "").strip()
-    details_json = {"name": clean_name}
+    details_json = {
+        "name": clean_name,
+        "relationship": clean_name,
+        "affected_gift_count": affected_gift_count,
+        "changed_to": "미분류",
+    }
     if category_id is not None:
         details_json["category_id"] = category_id
+    summary = f"관계 삭제 · {clean_name}" if clean_name else "관계 삭제"
+    if affected_gift_count:
+        summary = f"{summary} · {affected_gift_count}건 미분류 처리"
     record_audit(
         event_id=event_id,
         actor_name=actor_name,
         action="relationship_category_delete",
         detail=detail,
         category="relationship",
-        summary=f"관계 삭제 · {clean_name}" if clean_name else "관계 삭제",
+        summary=summary,
         details_json=details_json,
     )

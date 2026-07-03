@@ -39,6 +39,7 @@ from services.audit import (  # noqa: E402
     record_relationship_category_deleted,
 )
 from services.security import hash_secret  # noqa: E402
+from services.relations import ensure_default_relationship_categories, save_relationship_category  # noqa: E402
 
 
 DEMO_EVENT_NAME = "로그테스트_활동기록"
@@ -139,6 +140,7 @@ def create_demo_event() -> Event:
     )
     db.session.add(event)
     db.session.flush()
+    ensure_default_relationship_categories(event)
     return event
 
 
@@ -245,9 +247,8 @@ def seed_demo_data() -> Event:
     gift_delete.deleted_by_name = INPUTTER_NAME
     set_latest_log_time(event, "gift_delete", stamp())
 
-    category_family = RelationshipCategory(event_id=event.id, name="가족", sort_order=1)
-    category_club = RelationshipCategory(event_id=event.id, name="동호회", sort_order=2)
-    db.session.add_all([category_family, category_club])
+    save_relationship_category(event, "동호회")
+    category_club = save_relationship_category(event, "모임")
     db.session.flush()
 
     record_event_reset(
@@ -262,7 +263,9 @@ def seed_demo_data() -> Event:
 
     club_name = category_club.name
     club_id = category_club.id
-    db.session.delete(category_club)
+    category_club.is_active = False
+    category_club.deleted_at = utc_now()
+    category_club.deleted_by_name = INPUTTER_NAME
     record_relationship_category_deleted(
         event_id=event.id,
         actor_name=INPUTTER_NAME,
@@ -412,12 +415,13 @@ def seed_large_demo_data(event: Event) -> None:
             gift.deleted_by_name = INPUTTER_NAME
             set_latest_log_time(event, "gift_delete", large_created_at(day_counters, days_ago))
 
-    category_meeting = RelationshipCategory(event_id=event.id, name="모임", sort_order=30)
-    db.session.add(category_meeting)
+    category_meeting = save_relationship_category(event, "동아리")
     db.session.flush()
     meeting_name = category_meeting.name
     meeting_id = category_meeting.id
-    db.session.delete(category_meeting)
+    category_meeting.is_active = False
+    category_meeting.deleted_at = utc_now()
+    category_meeting.deleted_by_name = INPUTTER_NAME
     record_relationship_category_deleted(
         event_id=event.id,
         actor_name=INPUTTER_NAME,

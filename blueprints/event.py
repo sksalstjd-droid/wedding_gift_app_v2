@@ -24,9 +24,20 @@ from services.security import (
     set_event_auth,
     verify_secret,
 )
+from services.relations import (
+    MAX_RELATION_NAME_LENGTH,
+    deactivate_relationship_category,
+    find_relationship_category,
+    ensure_default_relationship_categories,
+    get_active_relationship_categories,
+    get_relation_filter_options,
+    get_relation_options,
+    normalize_relation,
+    relation_name_too_long,
+    relation_order,
+    save_relationship_category,
+)
 from services.stats import build_event_stats
-
-DEFAULT_RELATIONS = ["가족", "친척", "친구", "직장", "지인", "기타"]
 
 event_bp = Blueprint("event", __name__, url_prefix="/e/<event_code>")
 
@@ -53,37 +64,6 @@ def active_gifts_query(event: Event):
     return Gift.query.filter(Gift.event_id == event.id, Gift.deleted_at.is_(None))
 
 
-def relation_options(event: Event) -> list[str]:
-    custom = [
-        row.name
-        for row in RelationshipCategory.query.filter_by(event_id=event.id)
-        .order_by(RelationshipCategory.sort_order.asc(), RelationshipCategory.created_at.asc(), RelationshipCategory.id.asc())
-        .all()
-    ]
-    return DEFAULT_RELATIONS + [name for name in custom if name not in DEFAULT_RELATIONS]
-
-
-def save_custom_relation(event: Event, relation: str | None) -> None:
-    relation_name = (relation or "").strip()
-    if not relation_name or relation_name in DEFAULT_RELATIONS:
-        return
-    exists = RelationshipCategory.query.filter_by(event_id=event.id, name=relation_name).first()
-    if exists:
-        return
-    max_sort_order = (
-        db.session.query(db.func.max(RelationshipCategory.sort_order))
-        .filter(RelationshipCategory.event_id == event.id)
-        .scalar()
-    )
-    db.session.add(
-        RelationshipCategory(
-            event_id=event.id,
-            name=relation_name,
-            sort_order=(max_sort_order or 0) + 1,
-        )
-    )
-
-
 def next_envelope_no(event: Event, side: str) -> int:
     used_rows = (
         active_gifts_query(event)
@@ -100,20 +80,6 @@ def next_envelope_no(event: Event, side: str) -> int:
 
 def next_envelope_by_side(event: Event) -> dict[str, int]:
     return {"a": next_envelope_no(event, "a"), "b": next_envelope_no(event, "b")}
-
-
-def relation_filter_options(event: Event) -> list[dict[str, str]]:
-    options = [
-        {"value": "all", "label": "전체", "kind": "all"},
-        {"value": "__unclassified__", "label": "미분류", "kind": "unclassified"},
-    ]
-    options.extend({"value": relation, "label": relation, "kind": "default"} for relation in DEFAULT_RELATIONS)
-    options.extend(
-        {"value": relation, "label": relation, "kind": "custom"}
-        for relation in relation_options(event)
-        if relation not in DEFAULT_RELATIONS
-    )
-    return options
 
 
 def side_options(event: Event) -> list[dict[str, str]]:
@@ -177,8 +143,11 @@ def input_page(event_code: str):
         meal_raw = request.form.get("meal_ticket_count", "1").strip()
         relation_preset = (request.form.get("relation_preset") or request.form.get("relation") or "").strip()
         relation_custom = request.form.get("relation_custom", "").strip()
-        relation = relation_custom or relation_preset or None
+        relation = normalize_relation(relation_custom or relation_preset)
         memo = request.form.get("memo", "").strip() or None
+        if relation_name_too_long(relation):
+            flash("관계명은 8자 이내로 입력해 주세요.", "error")
+            return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_raw or "1"))
 
         try:
             envelope_no = int(envelope_raw)
@@ -211,7 +180,9 @@ def input_page(event_code: str):
         )
         db.session.add(gift)
         try:
-            save_custom_relation(event, relation)
+            category = save_relationship_category(event, relation)
+            if category is not None:
+                gift.relation = category.name
             db.session.flush()
             record_gift_created(
                 event=event,
@@ -241,7 +212,9 @@ def input_page(event_code: str):
         next_side=next_side,
         next_no=next_no,
         next_envelope_by_side=next_by_side,
-        relation_options=relation_options(event),
+        relation_options=get_relation_options(event),
+        relation_categories=get_active_relationship_categories(event),
+        max_relation_name_length=MAX_RELATION_NAME_LENGTH,
         side_options=side_options(event),
         recent_gifts=recent_gifts,
     )
@@ -257,8 +230,8 @@ def records(event_code: str):
         "event/records.html",
         event=event,
         gifts=gifts,
-        relation_filter_options=relation_filter_options(event),
-        relation_options=relation_options(event),
+        relation_filter_options=get_relation_filter_options(event),
+        relation_options=get_relation_options(event),
         side_options=side_options(event),
         side_order=event.ordered_sides(),
     )
@@ -312,11 +285,17 @@ def edit_gift(event_code: str, gift_id: int):
         gift.meal_ticket_count = meal_ticket_count
         relation_preset = (request.form.get("relation_preset") or request.form.get("relation") or "").strip()
         relation_custom = request.form.get("relation_custom", "").strip()
-        gift.relation = relation_custom or relation_preset or None
+        relation = normalize_relation(relation_custom or relation_preset)
+        if relation_name_too_long(relation):
+            flash("관계명은 8자 이내로 입력해 주세요.", "error")
+            return redirect(request.url)
+        gift.relation = relation
         gift.memo = request.form.get("memo", "").strip() or None
         gift.updated_by_name = inputter_name
         gift.updated_at = utc_now()
-        save_custom_relation(event, gift.relation)
+        category = save_relationship_category(event, gift.relation)
+        if category is not None:
+            gift.relation = category.name
         changes = build_gift_update_changes(before_values, gift_update_values(gift), event)
         if changes:
             record_gift_updated(
@@ -341,12 +320,9 @@ def edit_gift(event_code: str, gift_id: int):
         "event/edit_gift.html",
         event=event,
         gift=gift,
-        relation_options=relation_options(event),
+        relation_options=get_relation_options(event),
         side_options=side_options(event),
-        default_relation_options=DEFAULT_RELATIONS,
-        custom_relation_categories=RelationshipCategory.query.filter_by(event_id=event.id)
-        .order_by(RelationshipCategory.sort_order.asc(), RelationshipCategory.created_at.asc(), RelationshipCategory.id.asc())
-        .all(),
+        relation_categories=get_active_relationship_categories(event),
         return_url=return_url if is_safe_next_url(return_url) else url_for("event.records", event_code=event.event_code),
     )
 
@@ -367,13 +343,14 @@ def reset_event_data(event_code: str):
     now = utc_now()
     active_gifts = active_gifts_query(event).all()
     deleted_gifts_count = len(active_gifts)
-    relationship_category_count = RelationshipCategory.query.filter_by(event_id=event.id).count()
+    relationship_category_count = RelationshipCategory.query.filter_by(event_id=event.id, is_active=True).count()
     for gift in active_gifts:
         gift.deleted_at = now
         gift.deleted_by_name = inputter_name
         gift.updated_at = now
 
     RelationshipCategory.query.filter_by(event_id=event.id).delete(synchronize_session=False)
+    ensure_default_relationship_categories(event)
     record_event_reset(
         event_id=event.id,
         actor_name=inputter_name,
@@ -443,7 +420,60 @@ def get_relationship_category_or_404(category_id: int, event_id: int):
     return RelationshipCategory.query.filter(
         RelationshipCategory.id == category_id,
         RelationshipCategory.event_id == event_id,
+        RelationshipCategory.is_active.is_(True),
     ).first()
+
+
+@event_bp.route("/relationship-categories", methods=["POST"])
+@require_event_input
+def add_relationship_category(event_code: str):
+    event = get_event_or_404(event_code)
+    archived_response = block_archived_write(event, json_response=True)
+    if archived_response:
+        return archived_response
+
+    payload = request.get_json(silent=True) or request.form
+    relation_name = normalize_relation(payload.get("name") if payload else None)
+    if relation_name is None:
+        return jsonify({"success": False, "message": ""}), 400
+    if relation_name_too_long(relation_name):
+        return jsonify({"success": False, "message": "관계명은 8자 이내로 입력해 주세요."}), 400
+
+    existing = find_relationship_category(event, relation_name)
+    was_active = bool(existing and existing.is_active)
+    try:
+        category = save_relationship_category(event, relation_name)
+        db.session.flush()
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"success": False, "message": "관계를 추가하지 못했습니다. 다시 시도해 주세요."}), 409
+
+    if category is None:
+        return jsonify({"success": False, "message": ""}), 400
+
+    return jsonify(
+        {
+            "success": True,
+            "id": category.id,
+            "name": category.name,
+            "created": existing is None,
+            "reactivated": existing is not None and not was_active,
+            "existing": was_active,
+            "already_exists": was_active,
+            "check_url": url_for(
+                "event.relationship_category_delete_status",
+                event_code=event.event_code,
+                category_id=category.id,
+            ),
+            "delete_url": url_for(
+                "event.delete_relationship_category",
+                event_code=event.event_code,
+                category_id=category.id,
+            ),
+            "message": "이미 있는 관계입니다." if was_active else "관계를 추가했습니다.",
+        }
+    )
 
 
 @event_bp.route("/relationship-categories/<int:category_id>/delete-status")
@@ -458,16 +488,12 @@ def relationship_category_delete_status(event_code: str, category_id: int):
         return jsonify({"success": False, "message": "이미 삭제되었거나 찾을 수 없는 관계입니다."}), 404
 
     usage_count = active_gifts_query(event).filter(Gift.relation == category.name).count()
-    if usage_count > 0:
-        return jsonify(
-            {
-                "success": False,
-                "message": f'"{category.name}" 관계는 현재 {usage_count}건의 내역에서 사용 중입니다.',
-                "usage_count": usage_count,
-            }
-        ), 409
-
-    return jsonify({"success": True, "message": "삭제할 수 있는 관계입니다.", "usage_count": 0})
+    message = (
+        f'"{category.name}" 관계가 적용된 기존 내역 {usage_count}건이 미분류로 변경됩니다. 계속할까요?'
+        if usage_count
+        else f'"{category.name}" 관계를 목록에서 삭제합니다. 계속할까요?'
+    )
+    return jsonify({"success": True, "message": message, "usage_count": usage_count})
 
 
 @event_bp.route("/relationship-categories/<int:category_id>/delete", methods=["POST"])
@@ -481,24 +507,21 @@ def delete_relationship_category(event_code: str, category_id: int):
     if category is None:
         return jsonify({"success": False, "message": "이미 삭제되었거나 찾을 수 없는 관계입니다."}), 404
 
-    usage_count = active_gifts_query(event).filter(Gift.relation == category.name).count()
-    if usage_count > 0:
-        return jsonify(
-            {
-                "success": False,
-                "message": f'"{category.name}" 관계는 현재 {usage_count}건의 내역에서 사용 중입니다.',
-                "usage_count": usage_count,
-            }
-        ), 409
-
     category_name = category.name
     category_id_value = category.id
-    db.session.delete(category)
+    category, affected_count = deactivate_relationship_category(
+        event,
+        category_name,
+        actor_name=get_inputter_name(event_code),
+    )
+    if category is None:
+        return jsonify({"success": False, "message": "이미 삭제되었거나 찾을 수 없는 관계입니다."}), 404
     record_relationship_category_deleted(
         event_id=event.id,
         actor_name=get_inputter_name(event_code),
         name=category_name,
         category_id=category_id_value,
+        affected_gift_count=affected_count,
         detail=category_name,
     )
     db.session.commit()
@@ -509,7 +532,7 @@ def delete_relationship_category(event_code: str, category_id: int):
 @require_event_input
 def summary(event_code: str):
     event = get_event_or_404(event_code)
-    stats = build_event_stats(event, relation_order=relation_options(event))
+    stats = build_event_stats(event, relation_order=relation_order(event))
 
     return render_template(
         "event/summary.html",

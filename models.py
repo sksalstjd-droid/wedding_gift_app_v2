@@ -99,6 +99,10 @@ class RelationshipCategory(db.Model):
     event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=False, index=True)
     name = db.Column(db.String(80), nullable=False)
     sort_order = db.Column(db.Integer, nullable=False, default=0)
+    is_active = db.Column(db.Boolean, nullable=False, default=True)
+    is_default = db.Column(db.Boolean, nullable=False, default=False)
+    deleted_at = db.Column(db.DateTime(timezone=True), nullable=True)
+    deleted_by_name = db.Column(db.String(80), nullable=True)
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
 
     event = db.relationship("Event", back_populates="relationship_categories")

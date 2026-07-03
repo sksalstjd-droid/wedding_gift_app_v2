@@ -18,6 +18,7 @@ from services.audit import (
 from services.event_codes import generate_event_code
 from services.security import hash_secret, is_safe_next_url, require_system_admin
 from services.stats import build_event_stats
+from services.relations import ensure_default_relationship_categories, relation_order
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -251,6 +252,7 @@ def new_event():
         )
         db.session.add(event)
         db.session.flush()
+        ensure_default_relationship_categories(event)
         record_event_created(event=event)
         db.session.commit()
         flash("이벤트가 생성되었습니다.", "success")
@@ -267,7 +269,7 @@ def event_detail(event_id: int):
     valid_tabs = {"overview", "settings", "stats", "logs", "status"}
     if tab not in valid_tabs:
         tab = "overview"
-    stats = build_event_stats(event)
+    stats = build_event_stats(event, relation_order=relation_order(event))
     recent_gifts = (
         Gift.query.filter(Gift.event_id == event.id, Gift.deleted_at.is_(None))
         .order_by(Gift.created_at.desc(), Gift.id.desc())
