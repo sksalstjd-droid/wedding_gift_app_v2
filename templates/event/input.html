@@ -220,15 +220,6 @@
         </div>
 
         <div class="fixed-submit-area">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    <div class="toast-area">
-                        {% for category, message in messages %}
-                            <div class="toast-message toast-{{ category }}">{{ message }}</div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            {% endwith %}
             <button type="submit" class="primary-submit-button">
                 <i class="bi bi-check-circle-fill"></i>
                 축의금 저장

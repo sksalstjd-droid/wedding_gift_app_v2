@@ -569,6 +569,63 @@ textarea {
     box-shadow: 0 5px 12px rgba(217, 83, 79, 0.16);
 }
 
+.event-toast-stack {
+    position: fixed;
+    left: 50%;
+    bottom: 150px;
+    z-index: 80;
+    width: min(360px, calc(100vw - 32px));
+    transform: translateX(-50%);
+    display: grid;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.event-toast-message {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 10px 13px;
+    background: var(--card);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.35;
+    text-align: center;
+    animation: eventToastFadeOut 2.6s ease forwards;
+}
+
+.event-toast-success {
+    border-color: var(--line-success);
+    background: var(--surface-success);
+    color: var(--success);
+}
+
+.event-toast-error {
+    border-color: var(--line-danger);
+    background: var(--surface-danger);
+    color: var(--danger);
+}
+
+@keyframes eventToastFadeOut {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    12%,
+    78% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(8px);
+        visibility: hidden;
+    }
+}
+
 .relation-help-button {
     flex: 0 0 auto;
     width: 30px;

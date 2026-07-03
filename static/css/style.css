@@ -75,10 +75,50 @@ button, input, textarea, select { font: inherit; }
 .brand-title { font-size: 17px; white-space: nowrap; }
 .main-content { padding: 14px; }
 
-.flash-stack { max-width: 520px; margin: 10px auto 0; padding: 0 14px; display: grid; gap: 8px; }
-.flash { border-radius: var(--radius-md); padding: 10px 12px; background: #fff; border: 1px solid var(--line); font-size: 13px; font-weight: 800; }
+.flash-stack {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 300;
+    width: min(360px, calc(100vw - 32px));
+    transform: translateX(-50%);
+    display: grid;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.flash {
+    border-radius: 999px;
+    padding: 11px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    font-size: 13px;
+    font-weight: 850;
+    text-align: center;
+    animation: flashToastFadeOut 2.6s ease forwards;
+}
 .flash-success { color: #2f8f4e; background: #eaf8ee; border-color: #c9efd3; }
 .flash-error { color: var(--danger); background: #fff0f0; border-color: #ffd3d3; }
+
+@keyframes flashToastFadeOut {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    12%,
+    78% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(8px);
+        visibility: hidden;
+    }
+}
 
 h1, h2, p { margin-top: 0; }
 h1 { font-size: 22px; line-height: 1.2; }

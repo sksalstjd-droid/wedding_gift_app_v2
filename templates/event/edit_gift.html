@@ -4,8 +4,6 @@
 
 {% block event_content %}
 <section class="edit-page">
-    {% set flash_messages = get_flashed_messages(with_categories=true) %}
-
     <div class="edit-header">
         <a href="{{ return_url }}" class="edit-back-link">
             <i class="bi bi-chevron-left"></i>
@@ -14,24 +12,6 @@
         <h2 class="edit-title">축의금 수정</h2>
         <p class="edit-subtitle">#{{ gift.envelope_no }} {{ gift.name }}님의 입력 정보를 수정합니다.</p>
     </div>
-
-    {% if flash_messages %}
-        {% set error_flash = namespace(has_message=false) %}
-        {% for category, message in flash_messages %}
-            {% if category != 'success' %}
-                {% set error_flash.has_message = true %}
-            {% endif %}
-        {% endfor %}
-        {% if error_flash.has_message %}
-            <div class="edit-flash-list">
-                {% for category, message in flash_messages %}
-                    {% if category != 'success' %}
-                        <div class="edit-flash-message {{ category }}">{{ message }}</div>
-                    {% endif %}
-                {% endfor %}
-            </div>
-        {% endif %}
-    {% endif %}
 
     <form method="POST" action="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id, return_url=return_url) }}" class="edit-form" autocomplete="off">
         <input type="hidden" name="return_url" value="{{ return_url }}">
@@ -129,23 +109,6 @@
         </div>
 
         <div class="edit-submit-row">
-            {% if flash_messages %}
-                {% set success_flash = namespace(has_message=false) %}
-                {% for category, message in flash_messages %}
-                    {% if category == 'success' %}
-                        {% set success_flash.has_message = true %}
-                    {% endif %}
-                {% endfor %}
-                {% if success_flash.has_message %}
-                    <div class="edit-toast-area">
-                        {% for category, message in flash_messages %}
-                            {% if category == 'success' %}
-                                <div class="edit-toast-message edit-toast-success">{{ message }}</div>
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            {% endif %}
             <a href="{{ return_url }}" class="edit-cancel-button">취소</a>
             <button type="submit" class="edit-save-button">
                 <i class="bi bi-check-circle-fill"></i>
