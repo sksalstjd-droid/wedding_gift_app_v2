@@ -1258,6 +1258,10 @@
     line-height: 1.28;
 }
 
+.admin-stats-title {
+    margin-bottom: 12px;
+}
+
 .admin-event-form-card,
 .admin-overview-panel,
 .admin-log-card,
