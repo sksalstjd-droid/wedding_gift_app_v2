@@ -146,7 +146,7 @@ def input_page(event_code: str):
         relation = normalize_relation(relation_custom or relation_preset)
         memo = request.form.get("memo", "").strip() or None
         if relation_name_too_long(relation):
-            flash("관계명은 8자 이내로 입력해 주세요.", "error")
+            flash("관계명은 7자 이내로 입력해 주세요.", "error")
             return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_raw or "1"))
 
         try:
@@ -287,7 +287,7 @@ def edit_gift(event_code: str, gift_id: int):
         relation_custom = request.form.get("relation_custom", "").strip()
         relation = normalize_relation(relation_custom or relation_preset)
         if relation_name_too_long(relation):
-            flash("관계명은 8자 이내로 입력해 주세요.", "error")
+            flash("관계명은 7자 이내로 입력해 주세요.", "error")
             return redirect(request.url)
         gift.relation = relation
         gift.memo = request.form.get("memo", "").strip() or None
@@ -437,7 +437,7 @@ def add_relationship_category(event_code: str):
     if relation_name is None:
         return jsonify({"success": False, "message": ""}), 400
     if relation_name_too_long(relation_name):
-        return jsonify({"success": False, "message": "관계명은 8자 이내로 입력해 주세요."}), 400
+        return jsonify({"success": False, "message": "관계명은 7자 이내로 입력해 주세요."}), 400
 
     existing = find_relationship_category(event, relation_name)
     was_active = bool(existing and existing.is_active)

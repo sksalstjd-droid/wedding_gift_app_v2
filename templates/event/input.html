@@ -374,7 +374,7 @@
     const relationAddButton = document.getElementById("relationAddButton");
     const relationAddNotice = document.getElementById("relationAddNotice");
     const relationAddUrl = relationAddRow?.dataset.relationAddUrl || "";
-    const relationNameMaxLength = Number(relationCustomInput?.dataset.maxLength || 8);
+    const relationNameMaxLength = Number(relationCustomInput?.dataset.maxLength || 7);
     let relationLongPressTimer = null;
     const envelopeNoInput = document.getElementById("envelopeNoInput");
     const envelopePrefix = document.getElementById("envelopePrefix");
@@ -519,7 +519,7 @@
     }
 
     async function showRelationLengthError() {
-        const message = "관계명은 8자 이내로 입력해 주세요.";
+        const message = "관계명은 7자 이내로 입력해 주세요.";
         if (window.showAppAlert) {
             await window.showAppAlert({ title: "관계를 추가하지 못했어요", message, confirmText: "확인" });
         } else {
