@@ -1,5 +1,7 @@
 """Create a development-only audit log demo event.
 
+This script must not be run in production.
+
 Usage:
     python scripts/seed_audit_log_demo.py
     python scripts/seed_audit_log_demo.py --reset-demo
@@ -9,6 +11,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from collections import Counter
 from datetime import timedelta
@@ -18,6 +21,14 @@ from uuid import uuid4
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+
+def is_production_env() -> bool:
+    return os.getenv("APP_ENV", "development").lower() in {"production", "prod"}
+
+
+if is_production_env():
+    raise RuntimeError("seed_audit_log_demo.py is development-only and cannot run in production.")
 
 from app import app  # noqa: E402
 from extensions import db  # noqa: E402
@@ -45,7 +56,7 @@ from services.relations import ensure_default_relationship_categories, save_rela
 DEMO_EVENT_NAME = "로그테스트_활동기록"
 DEMO_EVENT_NAME_UPDATED = f"{DEMO_EVENT_NAME}_수정"
 DEMO_CODE_BASE = "audit-log-demo"
-INPUTTER_NAME = "민성"
+INPUTTER_NAME = "테스트입력자"
 
 
 def parse_args() -> argparse.Namespace:
@@ -131,8 +142,8 @@ def create_demo_event() -> Event:
     event = Event(
         event_code=next_demo_event_code(),
         event_name=DEMO_EVENT_NAME,
-        groom_name="민수",
-        bride_name="지은",
+        groom_name="테스트신랑",
+        bride_name="테스트신부",
         side_a_label="신부측",
         side_b_label="신랑측",
         side_order="bride_first",
@@ -161,7 +172,7 @@ def seed_demo_data() -> Event:
 
     before_event = event_update_values(event)
     event.event_name = DEMO_EVENT_NAME_UPDATED
-    event.groom_name = "민성"
+    event.groom_name = "수정신랑"
     event.side_order = "groom_first"
     event.updated_at = utc_now()
     event_changes = build_event_update_changes(before_event, event_update_values(event))
@@ -181,7 +192,7 @@ def seed_demo_data() -> Event:
         event_id=event.id,
         side="a",
         envelope_no=1,
-        name="김입력",
+        name="테스트하객A",
         amount=100000,
         meal_ticket_count=1,
         relation="가족",
@@ -191,7 +202,7 @@ def seed_demo_data() -> Event:
         event_id=event.id,
         side="b",
         envelope_no=1,
-        name="박입력",
+        name="테스트하객B",
         amount=200000,
         meal_ticket_count=2,
         relation="친구",
@@ -210,7 +221,7 @@ def seed_demo_data() -> Event:
         event_id=event.id,
         side="a",
         envelope_no=2,
-        name="이수정",
+        name="수정대상하객",
         amount=100000,
         meal_ticket_count=1,
         relation=None,
@@ -234,7 +245,7 @@ def seed_demo_data() -> Event:
         event_id=event.id,
         side="b",
         envelope_no=2,
-        name="최삭제",
+        name="삭제대상하객",
         amount=50000,
         meal_ticket_count=1,
         relation="직장",
@@ -291,40 +302,6 @@ def seed_demo_data() -> Event:
     return event
 
 
-LARGE_LAST_NAMES = [
-    "김",
-    "이",
-    "박",
-    "최",
-    "정",
-    "한",
-    "오",
-    "강",
-    "윤",
-    "임",
-    "장",
-    "서",
-    "신",
-    "유",
-    "문",
-]
-LARGE_FIRST_NAMES = [
-    "민준",
-    "서연",
-    "지훈",
-    "하윤",
-    "도윤",
-    "지우",
-    "현우",
-    "서준",
-    "채원",
-    "도현",
-    "예린",
-    "준호",
-    "수빈",
-    "가온",
-    "시우",
-]
 LARGE_AMOUNTS = [50000, 100000, 150000, 200000, 300000, 500000, 1000000]
 LARGE_RELATIONS = ["가족", "친척", "친구", "직장", "지인", "동호회", "기타"]
 
@@ -336,9 +313,7 @@ def large_created_at(day_counters: dict[int, int], days_ago: int):
 
 
 def large_name(index: int) -> str:
-    last = LARGE_LAST_NAMES[index % len(LARGE_LAST_NAMES)]
-    first = LARGE_FIRST_NAMES[(index * 7) % len(LARGE_FIRST_NAMES)]
-    return f"{last}{first}"
+    return f"테스트하객{index + 1:03d}"
 
 
 def seed_large_demo_data(event: Event) -> None:
@@ -450,6 +425,9 @@ def print_summary(event: Event, deleted_demo_count: int, *, large_demo: bool) ->
 
 
 def main() -> None:
+    if is_production_env():
+        raise RuntimeError("seed_audit_log_demo.py is development-only and cannot run in production.")
+
     args = parse_args()
     with app.app_context():
         try:
