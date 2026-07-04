@@ -2,7 +2,7 @@ import click
 from flask import Flask, redirect, url_for
 
 from config import Config
-from extensions import db, migrate
+from extensions import db, limiter, migrate
 from models import AdminUser
 from services.formatting import format_datetime, format_money
 from services.security import hash_secret
@@ -24,6 +24,7 @@ def create_app(config_class=Config) -> Flask:
 
     db.init_app(app)
     migrate.init_app(app, db)
+    limiter.init_app(app)
 
     from blueprints.admin import admin_bp
     from blueprints.event import event_bp
@@ -37,6 +38,10 @@ def create_app(config_class=Config) -> Flask:
     @app.route("/")
     def index():
         return redirect(url_for("admin.events"))
+
+    @app.errorhandler(429)
+    def ratelimit_handler(error):
+        return "시도 횟수가 많습니다. 잠시 후 다시 시도해 주세요.", 429
 
     @app.cli.command("init-db")
     def init_db_command():

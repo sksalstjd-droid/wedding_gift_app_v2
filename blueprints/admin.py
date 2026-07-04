@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
-from extensions import db
+from extensions import db, limiter
 from models import AdminUser, AuditLog, Event, Gift, RelationshipCategory, utc_now
 from services.audit import (
     build_event_update_changes,
@@ -186,6 +186,7 @@ def log_view_groups(logs: list[AuditLog]) -> list[dict]:
 
 
 @admin_bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("5 per minute;20 per hour", methods=["POST"])
 def login():
     if request.method == "POST":
         username = request.form.get("username", "").strip()

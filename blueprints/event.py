@@ -5,7 +5,7 @@ from flask import Blueprint, flash, jsonify, redirect, render_template, request,
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 
-from extensions import db
+from extensions import db, limiter
 from models import Event, Gift, RelationshipCategory, utc_now
 from services.audit import (
     build_gift_update_changes,
@@ -104,6 +104,7 @@ def side_options(event: Event) -> list[dict[str, str]]:
 
 
 @event_bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("10 per minute;50 per hour", methods=["POST"])
 def login(event_code: str):
     event = get_event_or_404(event_code)
     if event.status not in {"active", "archived"}:

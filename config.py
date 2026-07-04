@@ -64,5 +64,8 @@ class Config:
     PROXY_FIX_X_PROTO = int(os.getenv("PROXY_FIX_X_PROTO", "1"))
     PROXY_FIX_X_HOST = int(os.getenv("PROXY_FIX_X_HOST", "1"))
 
+    RATELIMIT_STORAGE_URI = os.getenv("RATELIMIT_STORAGE_URI", "memory://")
+    RATELIMIT_HEADERS_ENABLED = env_bool("RATELIMIT_HEADERS_ENABLED", default=True)
+
     # Legacy helper for early local work. Prefer `flask --app app db upgrade`.
     AUTO_CREATE_TABLES = os.getenv("AUTO_CREATE_TABLES", "0") == "1"
