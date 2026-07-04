@@ -51,6 +51,16 @@ def duplicate_envelope_message(side: str, envelope_no: int) -> str:
     return f"{side_label} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호로 바꿔 주세요."
 
 
+def gift_number_validation_message(envelope_no: int, amount: int, meal_ticket_count: int) -> str | None:
+    if envelope_no <= 0:
+        return "봉투번호는 1 이상의 숫자로 입력해 주세요."
+    if amount <= 0:
+        return "금액은 1만원 이상 입력해 주세요."
+    if meal_ticket_count < 0:
+        return "식권 수는 0 이상으로 입력해 주세요."
+    return None
+
+
 def get_event_or_404(event_code: str) -> Event:
     return Event.query.filter_by(event_code=event_code).first_or_404()
 
@@ -168,6 +178,11 @@ def input_page(event_code: str):
             flash("봉투번호, 금액, 식권 수를 숫자로 입력해 주세요.", "error")
             return redirect(url_for("event.input_page", event_code=event.event_code))
 
+        number_error = gift_number_validation_message(envelope_no, amount, meal_ticket_count)
+        if number_error:
+            flash(number_error, "error")
+            return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_raw or "1"))
+
         if not name:
             flash("이름을 입력해 주세요.", "error")
             return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_no))
@@ -284,6 +299,10 @@ def edit_gift(event_code: str, gift_id: int):
             meal_ticket_count = int(request.form.get("meal_ticket_count", gift.meal_ticket_count))
         except ValueError:
             flash("봉투번호, 금액, 식권 수를 숫자로 입력해 주세요.", "error")
+            return redirect(request.url)
+        number_error = gift_number_validation_message(envelope_no, amount, meal_ticket_count)
+        if number_error:
+            flash(number_error, "error")
             return redirect(request.url)
         name = request.form.get("name", "").strip()
         if not name:
