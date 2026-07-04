@@ -556,61 +556,6 @@
     margin-right: 5px;
 }
 
-.toast-area {
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 64px;
-    z-index: 60;
-    margin-bottom: 0;
-    pointer-events: none;
-}
-
-.toast-message {
-    padding: 9px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 900;
-    text-align: center;
-    animation: toastFadeOut 2s ease forwards;
-    box-shadow: var(--shadow-lg);
-}
-
-.toast-success {
-    color: var(--success);
-    background: var(--surface-success);
-    border: 1px solid var(--line-success);
-}
-
-.toast-error {
-    color: var(--danger);
-    background: var(--surface-danger);
-    border: 1px solid var(--line-danger);
-}
-
-@keyframes toastFadeOut {
-    0% {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    15% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    75% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateY(6px);
-        visibility: hidden;
-    }
-}
-
 .recent-section {
     display: flex;
     flex-direction: column;

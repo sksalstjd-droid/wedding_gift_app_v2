@@ -31,30 +31,6 @@
     font-weight: 700;
 }
 
-.edit-flash-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-.edit-flash-message {
-    border-radius: var(--radius-md);
-    padding: 10px 12px;
-    font-size: 13px;
-    font-weight: 850;
-}
-
-.edit-flash-message.success {
-    background: var(--surface-success);
-    color: var(--success-dark);
-}
-
-.edit-flash-message.error {
-    background: var(--surface-danger);
-    color: var(--danger);
-}
-
 .edit-form-card {
     display: flex;
     flex-direction: column;
@@ -290,54 +266,6 @@
         var(--bg) 78%,
         rgba(255, 247, 249, 0) 100%
     );
-}
-
-.edit-toast-area {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 64px;
-    z-index: 70;
-    pointer-events: none;
-}
-
-.edit-toast-message {
-    padding: 9px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 900;
-    text-align: center;
-    box-shadow: var(--shadow-lg);
-    animation: editToastFadeOut 2.6s ease forwards;
-}
-
-.edit-toast-success {
-    border: 1px solid var(--line-success);
-    background: var(--surface-success);
-    color: var(--success);
-}
-
-@keyframes editToastFadeOut {
-    0% {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    12% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    78% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateY(6px);
-        visibility: hidden;
-    }
 }
 
 .edit-cancel-button,

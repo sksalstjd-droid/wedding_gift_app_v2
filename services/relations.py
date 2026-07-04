@@ -108,6 +108,7 @@ def get_relation_filter_options(event: Event) -> list[dict[str, str]]:
 
 def save_relationship_category(event: Event, name: str | None, *, is_default: bool = False) -> RelationshipCategory | None:
     relation_name = normalize_relation(name)
+    # "미분류" is display-only, so empty or unclassified values are not saved as relationship buttons.
     if relation_name is None:
         return None
 
