@@ -1,0 +1,264 @@
+/*
+ * Mobile and tablet layouts are the default experience.
+ * Desktop styles apply only on wide screens with precise hover-capable pointers.
+ * Tablets keep the mobile flow because keyboard and mouse availability is uncertain.
+ */
+
+@media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
+    :root {
+        --event-desktop-max: 1440px;
+    }
+
+    .app-shell {
+        max-width: none;
+        background: var(--bg);
+    }
+
+    .main-content {
+        width: 100%;
+        max-width: var(--event-desktop-max);
+        margin: 0 auto;
+        padding: 0 24px 24px;
+    }
+
+    .event-app-header {
+        display: none;
+    }
+
+    .event-desktop-topbar[hidden] {
+        display: block;
+    }
+
+    .event-desktop-topbar {
+        width: 100vw;
+        margin: 0 calc(50% - 50vw) 18px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 1px 10px rgba(58, 43, 46, 0.04);
+    }
+
+    .event-desktop-topbar-inner {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        width: 100%;
+        max-width: var(--event-desktop-max);
+        min-height: 58px;
+        margin: 0 auto;
+        padding: 9px 24px;
+    }
+
+    .event-desktop-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex: 0 0 auto;
+        min-width: 0;
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 950;
+        white-space: nowrap;
+    }
+
+    .event-desktop-brand-icon {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+    }
+
+    .event-desktop-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        margin-left: auto;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .event-desktop-nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .event-desktop-nav a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-width: 0;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 850;
+        transition:
+            background var(--ease),
+            color var(--ease),
+            box-shadow var(--ease);
+    }
+
+    .event-desktop-nav a:hover {
+        background: rgba(248, 243, 241, 0.78);
+        color: var(--text);
+    }
+
+    .event-desktop-nav a.active {
+        background: var(--surface-primary-soft);
+        color: var(--primary-dark);
+        box-shadow: inset 0 0 0 1px rgba(216, 111, 136, 0.2);
+    }
+
+    .event-desktop-meta,
+    .event-desktop-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 34px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface-raised);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 850;
+        white-space: nowrap;
+    }
+
+    .event-desktop-status {
+        border-color: var(--line-warning);
+        background: var(--surface-warning-soft);
+        color: var(--text-warning);
+    }
+
+    .event-desktop-export-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 36px;
+        padding: 0 14px;
+        border: 1px solid rgba(216, 111, 136, 0.24);
+        border-radius: 999px;
+        background: var(--surface-primary-soft);
+        color: var(--primary-dark);
+        font-size: 12px;
+        font-weight: 900;
+        white-space: nowrap;
+        transition:
+            background var(--ease),
+            border-color var(--ease),
+            color var(--ease),
+            box-shadow var(--ease);
+    }
+
+    .event-desktop-export-button:hover {
+        border-color: rgba(216, 111, 136, 0.42);
+        background: #fff7fa;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .bottom-nav {
+        display: none;
+    }
+
+    .event-toast-stack {
+        position: static;
+        width: min(640px, 100%);
+        transform: none;
+        margin: 0 0 16px;
+        pointer-events: none;
+    }
+
+    .event-toast-message {
+        border-radius: 12px;
+        text-align: left;
+    }
+
+    .input-page {
+        padding-bottom: 0;
+    }
+
+    .input-page .event-page-heading {
+        display: none;
+    }
+
+    .input-desktop-console {
+        display: grid;
+        grid-template-columns: 480px minmax(0, 1fr);
+        align-items: start;
+        gap: 24px;
+    }
+
+    .input-form-panel,
+    .input-side-panel {
+        min-width: 0;
+    }
+
+    .input-form-panel {
+        width: 100%;
+    }
+
+    .gift-form.input-form-panel {
+        gap: 14px;
+    }
+
+    .input-form-panel .form-card,
+    .input-form-panel.admin-reset-details,
+    .input-form-panel .admin-reset-details {
+        box-shadow: var(--shadow-sm);
+    }
+
+    .input-form-panel .compact-input-card {
+        padding: 18px 16px 20px;
+    }
+
+    .input-side-panel {
+        position: sticky;
+        top: 24px;
+        margin-top: 0;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.86);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .input-side-panel .small-section-title {
+        margin-bottom: 2px;
+        font-size: 17px;
+    }
+
+    .input-side-panel .recent-list {
+        gap: 10px;
+    }
+
+    .input-side-panel .empty-box {
+        background: rgba(255, 255, 255, 0.78);
+    }
+
+    .fixed-submit-area {
+        position: static;
+        width: 100%;
+        max-width: none;
+        min-height: 0;
+        transform: none;
+        margin-top: 2px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .fixed-submit-area .primary-submit-button {
+        height: 52px;
+    }
+}

@@ -5,6 +5,7 @@
     href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
 >
 <link rel="stylesheet" href="{{ url_for('static', filename='css/event_mobile.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/event_desktop.css') }}">
 {% endblock %}
 {% block global_flashes %}{% endblock %}
 {% block app_header %}
@@ -26,6 +27,50 @@
 {% endblock %}
 
 {% block content %}
+<header class="event-desktop-topbar" hidden>
+    <div class="event-desktop-topbar-inner">
+        <a class="event-desktop-brand" href="{{ url_for('event.input_page', event_code=event.event_code) }}">
+            <img
+                src="{{ url_for('static', filename='images/diamond-ring.png') }}"
+                alt=""
+                class="event-desktop-brand-icon"
+            >
+            <span>Happy Wedding</span>
+        </a>
+
+        <nav class="event-desktop-nav" aria-label="사용자 화면 메뉴">
+            <a href="{{ url_for('event.input_page', event_code=event.event_code) }}" class="{% if request.endpoint == 'event.input_page' %}active{% endif %}">
+                <i class="bi bi-pencil-square"></i>
+                <span>입력</span>
+            </a>
+            <a href="{{ url_for('event.records', event_code=event.event_code) }}" class="{% if request.endpoint in ['event.records', 'event.edit_gift'] %}active{% endif %}">
+                <i class="bi bi-list-ul"></i>
+                <span>내역</span>
+            </a>
+            <a href="{{ url_for('event.summary', event_code=event.event_code) }}" class="{% if request.endpoint == 'event.summary' %}active{% endif %}">
+                <i class="bi bi-clipboard-data"></i>
+                <span>요약</span>
+            </a>
+        </nav>
+
+        <div class="event-desktop-actions">
+            {% if inputter_name is defined and inputter_name %}
+                <span class="event-desktop-meta">
+                    <i class="bi bi-person-circle"></i>
+                    {{ inputter_name }}
+                </span>
+            {% endif %}
+            {% if event.status == 'archived' %}
+                <span class="event-desktop-status">마감</span>
+            {% endif %}
+            <a href="{{ url_for('event.export', event_code=event.event_code) }}" class="event-desktop-export-button" data-export-download>
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+                <span>엑셀 다운로드</span>
+            </a>
+        </div>
+    </div>
+</header>
+
 {# Consume input-mode flash messages here so redirects do not leave stale toasts for the next page. #}
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}

@@ -288,11 +288,13 @@ def input_page(event_code: str):
 @require_event_input
 def records(event_code: str):
     event = get_event_or_404(event_code)
+    inputter_name = get_inputter_name(event_code)
     gifts = active_gifts_query(event).order_by(Gift.side.asc(), Gift.envelope_no.asc(), Gift.id.asc()).all()
 
     return render_template(
         "event/records.html",
         event=event,
+        inputter_name=inputter_name,
         gifts=gifts,
         relation_filter_options=get_relation_filter_options(event),
         side_options=side_options(event),
@@ -387,6 +389,7 @@ def edit_gift(event_code: str, gift_id: int):
         "event/edit_gift.html",
         event=event,
         gift=gift,
+        inputter_name=inputter_name,
         relation_options=get_relation_options(event),
         side_options=side_options(event),
         relation_categories=get_active_relationship_categories(event),
@@ -599,11 +602,13 @@ def delete_relationship_category(event_code: str, category_id: int):
 @require_event_input
 def summary(event_code: str):
     event = get_event_or_404(event_code)
+    inputter_name = get_inputter_name(event_code)
     stats = build_event_stats(event, relation_order=relation_order(event))
 
     return render_template(
         "event/summary.html",
         event=event,
+        inputter_name=inputter_name,
         summary=stats,
         relation_stats=stats["relation_stats"],
         amount_buckets=stats["amount_buckets"],
