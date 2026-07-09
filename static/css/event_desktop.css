@@ -4,6 +4,11 @@
  * Tablets keep the mobile flow because keyboard and mouse availability is uncertain.
  */
 
+.relation-manage-button,
+.relation-delete-mark {
+    display: none;
+}
+
 @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
     :root {
         --event-desktop-max: 1440px;
@@ -220,6 +225,82 @@
 
     .input-form-panel .compact-input-card {
         padding: 18px 16px 20px;
+    }
+
+    .input-form-panel .relation-add-row {
+        grid-template-columns: minmax(0, 1fr) 76px 58px;
+    }
+
+    .input-form-panel .relation-help-button,
+    .input-form-panel .relation-help-popover {
+        display: none;
+    }
+
+    .input-form-panel .relation-title {
+        min-height: 32px;
+        justify-content: center;
+        padding-top: 0;
+    }
+
+    .relation-manage-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-muted);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 850;
+        white-space: nowrap;
+        transition:
+            background var(--ease),
+            border-color var(--ease),
+            color var(--ease);
+    }
+
+    .relation-manage-button:hover,
+    .relation-manage-button[aria-pressed="true"] {
+        border-color: rgba(216, 111, 136, 0.34);
+        background: var(--surface-primary-soft);
+        color: var(--primary-dark);
+    }
+
+    .relation-button {
+        position: relative;
+    }
+
+    .gift-form.is-relation-managing .relation-button {
+        padding-right: 26px;
+        border-color: rgba(216, 111, 136, 0.34);
+        background: rgba(255, 247, 250, 0.82);
+        color: var(--text);
+        cursor: default;
+    }
+
+    .gift-form.is-relation-managing .relation-delete-mark {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        transform: translateY(-50%);
+        border-radius: 999px;
+        background: rgba(216, 111, 136, 0.14);
+        color: var(--primary-dark);
+        font-size: 14px;
+        font-weight: 900;
+        line-height: 1;
+        pointer-events: auto;
+    }
+
+    .gift-form.is-relation-managing .relation-delete-mark:hover {
+        background: var(--primary);
+        color: #fff;
     }
 
     .input-side-panel {

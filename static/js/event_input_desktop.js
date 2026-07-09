@@ -13,6 +13,9 @@
     const ticketInput = document.getElementById("meal_ticket_count");
     const memoInput = document.getElementById("memo");
     const submitButton = form.querySelector(".primary-submit-button");
+    const relationManageButton = document.getElementById("relationManageButton");
+    const relationButtonsContainer = document.querySelector(".compact-relation-buttons");
+    let isRelationManaging = false;
 
     function setTabExcluded(selector) {
         document.querySelectorAll(selector).forEach((element) => {
@@ -49,6 +52,8 @@
         "[data-relation-help-button]",
         "input[name='relation_preset']",
         ".relation-add-button",
+        ".relation-manage-button",
+        ".relation-delete-mark",
     ].join(","));
 
     if (ticketInput) {
@@ -69,14 +74,75 @@
     });
 
     document.addEventListener("mouseup", (event) => {
+        if (isRelationManaging) return;
         if (!event.target.closest(".relation-button")) return;
         focusNext(memoInput);
     });
 
     document.addEventListener("touchend", (event) => {
+        if (isRelationManaging) return;
         if (!event.target.closest(".relation-button")) return;
         focusNext(memoInput);
     });
+
+    function relationLabels() {
+        return Array.from(document.querySelectorAll(".relation-button"));
+    }
+
+    function ensureRelationDeleteMarks() {
+        relationLabels().forEach((label) => {
+            if (label.querySelector(".relation-delete-mark")) return;
+            const mark = document.createElement("span");
+            mark.className = "relation-delete-mark";
+            mark.textContent = "×";
+            mark.setAttribute("aria-hidden", "true");
+            mark.tabIndex = -1;
+            label.appendChild(mark);
+        });
+    }
+
+    function setRelationManageMode(enabled) {
+        isRelationManaging = enabled;
+        form.classList.toggle("is-relation-managing", enabled);
+        if (relationManageButton) {
+            relationManageButton.textContent = enabled ? "완료" : "관리";
+            relationManageButton.setAttribute("aria-pressed", enabled ? "true" : "false");
+        }
+        if (enabled) ensureRelationDeleteMarks();
+    }
+
+    relationManageButton?.addEventListener("click", () => {
+        setRelationManageMode(!isRelationManaging);
+    });
+
+    relationButtonsContainer?.addEventListener("mousedown", (event) => {
+        if (!isRelationManaging || !event.target.closest(".relation-button")) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+
+    relationButtonsContainer?.addEventListener("mouseup", (event) => {
+        if (!isRelationManaging) return;
+        const label = event.target.closest(".relation-button");
+        if (!label) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.target.closest(".relation-delete-mark")) return;
+        window.__eventInputDeleteRelation?.(label);
+    }, true);
+
+    relationButtonsContainer?.addEventListener("click", (event) => {
+        if (!isRelationManaging || !event.target.closest(".relation-button")) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+
+    if (relationButtonsContainer) {
+        const observer = new MutationObserver(() => {
+            if (isRelationManaging) ensureRelationDeleteMarks();
+        });
+        observer.observe(relationButtonsContainer, { childList: true });
+    }
 
     if (window.__eventInputSavedNo && nameInput) {
         focusNext(nameInput);

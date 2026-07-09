@@ -194,6 +194,7 @@
                         tabindex="-1"
                     >
                     <button type="button" class="relation-add-button" id="relationAddButton">+ 추가</button>
+                    <button type="button" class="relation-manage-button" id="relationManageButton" title="관계 관리" aria-label="관계 관리">관리</button>
                 </div>
                 <div class="relation-add-notice" id="relationAddNotice" hidden></div>
             </div>
@@ -770,6 +771,7 @@
         updateRecentCardsForDeletedRelation(relationName);
         removeRelationButton(label);
     }
+    window.__eventInputDeleteRelation = deleteRelationFromInput;
 
     function clearRelationLongPress() {
         if (relationLongPressTimer) {
