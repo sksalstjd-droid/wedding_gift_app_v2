@@ -39,6 +39,12 @@ def create_app(config_class=Config) -> Flask:
     def index():
         return redirect(url_for("admin.events"))
 
+    @app.route("/healthz")
+    def healthz():
+        # Lightweight keep-awake probe for Render/UptimeRobot.
+        # Intentionally avoids DB/auth checks so it stays cheap and reliable.
+        return "ok", 200
+
     @app.errorhandler(429)
     def ratelimit_handler(error):
         return "시도 횟수가 많습니다. 잠시 후 다시 시도해 주세요.", 429
