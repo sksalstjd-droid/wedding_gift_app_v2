@@ -55,6 +55,13 @@ class Config:
     SECRET_KEY = SECRET_KEY
     SQLALCHEMY_DATABASE_URI = normalize_database_url(RAW_DATABASE_URL)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Render/Neon can close idle DB connections while SQLAlchemy still has them
+    # in the pool. Pre-ping replaces stale connections before reuse, and recycle
+    # reduces how long old connections are kept around.
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+    }
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", default=IS_PRODUCTION)
