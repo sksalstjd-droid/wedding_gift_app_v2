@@ -410,6 +410,7 @@
     const archivePinHidden = document.getElementById("archivePinHidden");
     const archivePinError = document.getElementById("archivePinError");
     const archiveEventForm = document.getElementById("archiveEventForm");
+    const serverNextBySide = {{ next_envelope_by_side|tojson }};
     const usedEnvelopeNumbersBySide = {{ used_envelope_numbers_by_side|tojson }};
 
     function selectedSide() {
@@ -433,12 +434,32 @@
         return usedNumbers.map(Number).includes(Number(value));
     }
 
-    function suggestedEnvelopeNo(side) {
-        const fromStorage = localStorage.getItem(envelopeStorageKey(side));
-        if (fromStorage && Number(fromStorage) > 0) {
-            return String(Number(fromStorage) + 1);
+    function firstUnusedEnvelopeNoFrom(side, startValue) {
+        let candidate = Number(startValue);
+        if (!Number.isInteger(candidate) || candidate < 1) {
+            candidate = 1;
         }
-        return "1";
+
+        while (isEnvelopeNoUsed(side, candidate)) {
+            candidate += 1;
+        }
+
+        return String(candidate);
+    }
+
+    function suggestedEnvelopeNo(side) {
+        // Default flow is one inputter using one device, so keep the device-local
+        // last successful number when present. New devices fall back to the
+        // server's smallest active unused number, and both paths skip numbers
+        // currently used by active gifts.
+        const fromStorage = localStorage.getItem(envelopeStorageKey(side));
+        const localLast = Number(fromStorage);
+        const startValue =
+            fromStorage && Number.isInteger(localLast) && localLast > 0
+                ? localLast + 1
+                : Number(serverNextBySide?.[side] || 1);
+
+        return firstUnusedEnvelopeNoFrom(side, startValue);
     }
 
     function scrollQuickInputIntoView() {

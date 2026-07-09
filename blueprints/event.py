@@ -46,9 +46,11 @@ event_bp = Blueprint("event", __name__, url_prefix="/e/<event_code>")
 INVALID_INPUT_PIN_MESSAGE = "입력 PIN이 올바르지 않습니다."
 
 
-def duplicate_envelope_message(side: str, envelope_no: int) -> str:
+def duplicate_envelope_message(side: str, envelope_no: int, next_no: int | None = None) -> str:
     side_label = "신랑측" if side == "b" else "신부측"
-    return f"{side_label} #{envelope_no}는 이미 사용 중입니다. 다른 봉투번호로 바꿔 주세요."
+    if next_no:
+        return f"{side_label} {envelope_no}번은 이미 입력되어 있습니다. 다음 번호는 {next_no}번입니다."
+    return f"{side_label} {envelope_no}번은 이미 입력되어 있습니다."
 
 
 def gift_number_validation_message(envelope_no: int, amount: int, meal_ticket_count: int) -> str | None:
@@ -84,7 +86,8 @@ def active_gifts_query(event: Event):
 
 
 def next_envelope_no(event: Event, side: str) -> int:
-    # Server-side helper for the lowest unused number; input defaults intentionally follow device-local numbering.
+    # General server recommendation uses the smallest active unused number.
+    # Deleted gifts are treated as gaps that can be reused.
     used_rows = (
         active_gifts_query(event)
         .with_entities(Gift.envelope_no)
@@ -100,6 +103,26 @@ def next_envelope_no(event: Event, side: str) -> int:
 
 def next_envelope_by_side(event: Event) -> dict[str, int]:
     return {"a": next_envelope_no(event, "a"), "b": next_envelope_no(event, "b")}
+
+
+def next_available_envelope_no_from(event: Event, side: str, start_no: int) -> int:
+    """Return the first active unused envelope number at or above start_no.
+
+    Duplicate recovery intentionally differs from the general recommendation:
+    after a user tried a specific number, suggest the next available number
+    from that attempted number upward instead of jumping back to an old gap.
+    """
+    used_rows = (
+        active_gifts_query(event)
+        .with_entities(Gift.envelope_no)
+        .filter(Gift.side == side)
+        .all()
+    )
+    used_numbers = {row.envelope_no for row in used_rows}
+    candidate = max(1, start_no)
+    while candidate in used_numbers:
+        candidate += 1
+    return candidate
 
 
 def side_options(event: Event) -> list[dict[str, str]]:
@@ -189,8 +212,9 @@ def input_page(event_code: str):
 
         duplicate = active_gifts_query(event).filter_by(side=side, envelope_no=envelope_no).first()
         if duplicate:
-            flash(duplicate_envelope_message(side, envelope_no), "error")
-            return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_no))
+            next_available = next_available_envelope_no_from(event, side, envelope_no)
+            flash(duplicate_envelope_message(side, envelope_no, next_available), "error")
+            return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=next_available))
 
         gift = Gift(
             event_id=event.id,
@@ -218,8 +242,9 @@ def input_page(event_code: str):
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            flash(duplicate_envelope_message(side, envelope_no), "error")
-            return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=envelope_no))
+            next_available = next_available_envelope_no_from(event, side, envelope_no)
+            flash(duplicate_envelope_message(side, envelope_no, next_available), "error")
+            return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, next_no=next_available))
 
         flash("저장되었습니다.", "success")
         return redirect(url_for("event.input_page", event_code=event.event_code, next_side=side, saved_no=envelope_no))
@@ -228,9 +253,10 @@ def input_page(event_code: str):
     next_side = request.args.get("next_side", ordered_sides[0])
     if next_side not in {"a", "b"}:
         next_side = ordered_sides[0]
-    # Keep the input screen on each device's last-saved number flow so multiple users can split envelope ranges.
-    next_by_side = {"a": 1, "b": 1}
-    next_no = request.args.get("next_no") or "1"
+    # Server fallback for new devices: smallest active unused number per side.
+    # The browser still prefers its device-local last successful number when available.
+    next_by_side = next_envelope_by_side(event)
+    next_no = request.args.get("next_no") or str(next_by_side.get(next_side, 1))
     recent_gifts = active_gifts_query(event).order_by(Gift.created_at.desc(), Gift.id.desc()).limit(5).all()
     used_envelope_numbers_by_side = {
         side: [
