@@ -414,6 +414,7 @@
     const archiveEventForm = document.getElementById("archiveEventForm");
     const serverNextBySide = {{ next_envelope_by_side|tojson }};
     const usedEnvelopeNumbersBySide = {{ used_envelope_numbers_by_side|tojson }};
+    const isDesktopInputViewport = window.matchMedia("(min-width: 1200px) and (hover: hover) and (pointer: fine)").matches;
 
     function selectedSide() {
         return document.querySelector("input[name='side']:checked")?.value || "a";
@@ -465,6 +466,7 @@
     }
 
     function scrollQuickInputIntoView() {
+        if (isDesktopInputViewport) return;
         setTimeout(() => {
             quickInputCard.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 250);
@@ -481,6 +483,7 @@
         if (Number.isInteger(savedNo) && savedNo > 0) {
             // Only a successful save updates the device-local envelope flow; failed duplicates keep the current number.
             localStorage.setItem(envelopeStorageKey(selectedSide()), String(savedNo));
+            window.__eventInputSavedNo = savedNo;
             pageParams.delete("saved_no");
             const queryString = pageParams.toString();
             window.history.replaceState(null, "", `${location.pathname}${queryString ? `?${queryString}` : ""}`);
@@ -500,6 +503,7 @@
         }
     });
     amountInput.addEventListener("keydown", function (event) {
+        if (isDesktopInputViewport) return;
         if (event.key === "Enter") {
             event.preventDefault();
             amountInput.blur();
@@ -538,7 +542,9 @@
 
     bindNoBlurButton(ticketMinus, () => changeTicket(-1));
     bindNoBlurButton(ticketPlus, () => changeTicket(1));
-    ticketInput.addEventListener("focus", () => ticketInput.blur());
+    ticketInput.addEventListener("focus", () => {
+        if (!isDesktopInputViewport) ticketInput.blur();
+    });
 
     function relationRadioButtons() {
         return Array.from(document.querySelectorAll("input[name='relation_preset']"));
@@ -1029,5 +1035,6 @@
 
 })();
 </script>
+<script src="{{ url_for('static', filename='js/event_input_desktop.js') }}"></script>
 {% endif %}
 {% endblock %}

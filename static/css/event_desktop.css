@@ -170,16 +170,18 @@
     }
 
     .event-toast-stack {
-        position: static;
-        width: min(640px, 100%);
-        transform: none;
-        margin: 0 0 16px;
+        position: fixed;
+        left: 50%;
+        bottom: clamp(96px, 18vh, 220px);
+        z-index: 80;
+        width: min(360px, calc(100vw - 32px));
+        transform: translateX(-50%);
+        margin: 0;
         pointer-events: none;
     }
 
     .event-toast-message {
-        border-radius: 12px;
-        text-align: left;
+        box-shadow: var(--shadow-lg);
     }
 
     .input-page {
