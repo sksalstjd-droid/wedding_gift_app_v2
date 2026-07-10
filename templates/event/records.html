@@ -60,6 +60,17 @@
     </div>
 
     {% if gifts %}
+        <div class="records-table-head">
+            <button type="button" class="record-table-sort" data-sort-type="envelope"><span>번호</span><span class="sort-direction-mark"></span></button>
+            <button type="button" class="record-table-sort" data-sort-type="side"><span>구분</span><span class="sort-direction-mark"></span></button>
+            <button type="button" class="record-table-sort" data-sort-type="name"><span>이름</span><span class="sort-direction-mark"></span></button>
+            <button type="button" class="record-table-sort" data-sort-type="relation"><span>관계</span><span class="sort-direction-mark"></span></button>
+            <button type="button" class="record-table-sort" data-sort-type="amount"><span>금액</span><span class="sort-direction-mark"></span></button>
+            <button type="button" class="record-table-sort" data-sort-type="ticket"><span>식권</span><span class="sort-direction-mark"></span></button>
+            <button type="button" class="record-table-sort" data-sort-type="memo"><span>메모</span><span class="sort-direction-mark"></span></button>
+            <span class="records-table-created-head">입력일시</span>
+            <span class="records-table-action-head" aria-hidden="true"></span>
+        </div>
         <div class="record-list" id="recordList">
             {% for gift in gifts %}
                 <article
@@ -71,6 +82,7 @@
                     data-amount="{{ gift.amount }}"
                     data-relation="{{ (gift.relation or '')|trim }}"
                     data-ticket="{{ gift.meal_ticket_count }}"
+                    data-memo="{{ (gift.memo or '')|trim }}"
                 >
                     <div class="record-main-row">
                         <div class="record-person">
@@ -111,10 +123,52 @@
                     <div class="record-sub-row">
                         <div class="record-meta">
                             <span class="record-side-text {{ 'groom-text' if gift.side == 'b' else 'bride-text' }}">{{ event.side_label(gift.side) }}</span>
-                            <span>{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '미분류' }}</span>
+                            <span class="record-relation-value">{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '미분류' }}</span>
                             {% if gift.memo %}<span>메모 있음</span>{% endif %}
                         </div>
-                        <div class="record-ticket">식권 {{ gift.meal_ticket_count }}장</div>
+                        <div class="record-ticket">
+                            <span class="record-ticket-full">식권 {{ gift.meal_ticket_count }}장</span>
+                            <span class="record-ticket-short">{{ gift.meal_ticket_count }}장</span>
+                        </div>
+                        <div class="record-memo-cell">{{ gift.memo.strip() if gift.memo and gift.memo.strip() else '-' }}</div>
+                        <div
+                            class="record-created-cell"
+                            {% if gift.created_at %}title="{{ gift.created_at.strftime('%Y.%m.%d %H:%M') }}"{% endif %}
+                        >
+                            {{ gift.created_at.strftime('%m.%d %H:%M') if gift.created_at else '-' }}
+                        </div>
+                        {% if event.status != 'archived' %}
+                            <div class="record-desktop-actions">
+                                <a
+                                    href="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
+                                    class="record-desktop-action-button"
+                                    data-edit-link
+                                    data-base-edit-url="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
+                                    title="수정"
+                                    aria-label="수정"
+                                >
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    <span class="sr-only">수정</span>
+                                </a>
+                                <form
+                                    method="post"
+                                    action="{{ url_for('event.delete_gift', event_code=event.event_code, gift_id=gift.id) }}"
+                                    data-delete-form
+                                    data-app-confirm
+                                    data-confirm-title="이 내역을 삭제할까요?"
+                                    data-confirm-message="삭제한 내역은 목록, 통계에서 제외됩니다."
+                                    data-confirm-text="삭제"
+                                    data-cancel-text="취소"
+                                    data-confirm-danger="1"
+                                >
+                                    <input type="hidden" name="return_url" value="{{ url_for('event.records', event_code=event.event_code) }}" data-return-url-input>
+                                    <button type="submit" class="record-desktop-action-button danger" title="삭제" aria-label="삭제">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                        <span class="sr-only">삭제</span>
+                                    </button>
+                                </form>
+                            </div>
+                        {% endif %}
                     </div>
                 </article>
             {% endfor %}
@@ -148,7 +202,15 @@
     let currentRelationFilter = "all";
     let currentSortType = "envelope";
     let currentSortDirection = "asc";
-    const defaultSortDirections = { envelope: "asc", amount: "desc", name: "asc", ticket: "desc" };
+    const defaultSortDirections = {
+        envelope: "asc",
+        side: "asc",
+        name: "asc",
+        relation: "asc",
+        amount: "desc",
+        ticket: "desc",
+        memo: "asc"
+    };
     const relationAll = "all";
     const relationUnclassified = "__unclassified__";
 
@@ -317,10 +379,17 @@
             const ticketB = Number(b.dataset.ticket || "0");
             const nameA = a.dataset.name || "";
             const nameB = b.dataset.name || "";
+            const relationA = a.dataset.relation || "";
+            const relationB = b.dataset.relation || "";
+            const memoA = a.dataset.memo || "";
+            const memoB = b.dataset.memo || "";
             let result = 0;
             if (currentSortType === "amount") result = amountA - amountB || sideA - sideB || envelopeA - envelopeB;
+            else if (currentSortType === "side") result = sideA - sideB || envelopeA - envelopeB;
             else if (currentSortType === "name") result = nameA.localeCompare(nameB, "ko") || sideA - sideB || envelopeA - envelopeB;
+            else if (currentSortType === "relation") result = relationA.localeCompare(relationB, "ko") || sideA - sideB || envelopeA - envelopeB;
             else if (currentSortType === "ticket") result = ticketA - ticketB || sideA - sideB || envelopeA - envelopeB;
+            else if (currentSortType === "memo") result = memoA.localeCompare(memoB, "ko") || sideA - sideB || envelopeA - envelopeB;
             else result = sideA - sideB || envelopeA - envelopeB;
             return currentSortDirection === "desc" ? result * -1 : result;
         });

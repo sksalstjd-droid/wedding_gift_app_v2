@@ -16,6 +16,14 @@
     display: none;
 }
 
+.records-table-head,
+.record-memo-cell,
+.record-created-cell,
+.record-ticket-short,
+.record-desktop-actions {
+    display: none;
+}
+
 @media (min-width: 1200px) and (hover: hover) and (pointer: fine) {
     :root {
         --event-desktop-max: 1440px;
@@ -204,6 +212,308 @@
 
     .event-toast-message {
         box-shadow: var(--shadow-lg);
+    }
+
+    .records-page {
+        padding-bottom: 24px;
+    }
+
+    .records-control-card {
+        display: grid;
+        grid-template-columns: auto minmax(280px, 1fr) auto;
+        align-items: center;
+        gap: 10px 14px;
+        margin-bottom: 14px;
+        padding: 14px 16px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .records-top-line {
+        min-width: 126px;
+        margin: 0;
+    }
+
+    .records-title {
+        font-size: 18px;
+    }
+
+    .records-total-text {
+        margin-left: 8px;
+    }
+
+    .records-search-box {
+        height: 38px;
+        margin: 0;
+    }
+
+    .records-option-line {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .records-option-line:has([data-sort-type]) {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        padding-top: 2px;
+    }
+
+    .records-option-line:has([data-sort-type]) .records-option-label,
+    .records-option-line:has([data-sort-type]) .records-chip-group {
+        display: none;
+    }
+
+    .records-option-label {
+        margin-right: 6px;
+    }
+
+    .records-chip-group {
+        flex-wrap: wrap;
+        overflow: visible;
+        padding-bottom: 0;
+    }
+
+    .record-list {
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .records-table-head,
+    .records-page .record-card {
+        display: grid;
+        grid-template-columns: var(--records-grid-columns, 60px 75px minmax(90px, 0.72fr) minmax(85px, 0.6fr) 120px 80px minmax(270px, 1.5fr) 120px 90px);
+        align-items: center;
+        column-gap: 8px;
+        min-width: 0;
+    }
+
+    .records-table-head {
+        margin: 0 0 7px;
+        padding: 0 14px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    .record-table-sort,
+    .records-table-created-head,
+    .records-table-action-head {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .record-table-sort {
+        cursor: pointer;
+    }
+
+    .record-table-sort:hover,
+    .record-table-sort.active {
+        color: var(--primary-dark);
+    }
+
+    .records-table-head [data-sort-type="envelope"],
+    .records-table-head [data-sort-type="side"],
+    .records-table-head [data-sort-type="name"],
+    .records-table-head [data-sort-type="relation"],
+    .records-table-head [data-sort-type="amount"],
+    .records-table-head [data-sort-type="ticket"],
+    .records-table-created-head {
+        justify-self: center;
+        justify-content: center;
+    }
+
+    .records-table-head [data-sort-type="memo"] {
+        justify-self: stretch;
+        justify-content: flex-start;
+        padding-left: 20px;
+    }
+
+    .records-table-action-head {
+        justify-content: center;
+    }
+
+    .records-page .record-card {
+        grid-template-rows: 1fr;
+        border-radius: 16px;
+        min-height: 52px;
+        padding: 8px 14px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .records-page .record-card:hover {
+        border-color: rgba(216, 111, 136, 0.24);
+        background: #fff;
+        box-shadow: 0 8px 20px rgba(80, 50, 40, 0.08);
+    }
+
+    .records-page .record-card .record-main-row,
+    .records-page .record-card .record-sub-row,
+    .records-page .record-card .record-person,
+    .records-page .record-card .record-right,
+    .records-page .record-card .record-meta {
+        display: contents;
+    }
+
+    .records-page .record-card .record-envelope {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: center;
+    }
+
+    .records-page .record-card .record-side-text {
+        grid-column: 2;
+        grid-row: 1;
+        display: block;
+        justify-self: center;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .records-page .record-card .record-name {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: stretch;
+        min-width: 0;
+        padding-left: 60px;
+        overflow: hidden;
+        font-size: 14px;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .records-page .record-card .record-relation-value {
+        grid-column: 4;
+        grid-row: 1;
+        justify-self: stretch;
+        min-width: 0;
+        padding-left: 55px;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 850;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .records-page .record-card .record-amount {
+        grid-column: 5;
+        grid-row: 1;
+        justify-self: stretch;
+        padding-right: 30px;
+        font-size: 14px;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .records-page .record-card .record-ticket {
+        grid-column: 6;
+        grid-row: 1;
+        justify-self: center;
+        padding: 3px 8px;
+        font-size: 12px;
+    }
+
+    .records-page .record-card .record-ticket-full {
+        display: none;
+    }
+
+    .records-page .record-card .record-ticket-short {
+        display: inline;
+    }
+
+    .records-page .record-card .record-memo-cell {
+        grid-column: 7;
+        grid-row: 1;
+        display: block;
+        justify-self: stretch;
+        min-width: 0;
+        padding-left: 20px;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 750;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .records-page .record-card .record-created-cell {
+        grid-column: 8;
+        grid-row: 1;
+        display: block;
+        justify-self: center;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .records-page .record-card .record-desktop-actions {
+        grid-column: 9;
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .records-page .record-card .record-menu,
+    .records-page .record-card .record-meta span:not(.record-side-text):not(.record-relation-value) {
+        display: none;
+    }
+
+    .records-page .record-card .record-meta span::after {
+        content: none;
+        display: none;
+    }
+
+    .record-desktop-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-raised);
+        color: var(--muted);
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .record-desktop-action-button:hover {
+        border-color: rgba(216, 111, 136, 0.28);
+        background: var(--surface-primary-soft);
+        color: var(--primary-dark);
+    }
+
+    .record-desktop-action-button.danger {
+        border-color: rgba(217, 83, 79, 0.18);
+        color: rgba(217, 83, 79, 0.86);
+    }
+
+    .record-desktop-action-button.danger:hover {
+        background: var(--surface-danger);
+        color: var(--danger);
     }
 
     .input-page {
