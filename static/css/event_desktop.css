@@ -21,6 +21,10 @@
         --event-desktop-max: 1440px;
     }
 
+    html {
+        scrollbar-gutter: stable;
+    }
+
     body {
         padding-bottom: 0;
     }

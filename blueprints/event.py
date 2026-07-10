@@ -257,7 +257,7 @@ def input_page(event_code: str):
     # The browser still prefers its device-local last successful number when available.
     next_by_side = next_envelope_by_side(event)
     next_no = request.args.get("next_no") or str(next_by_side.get(next_side, 1))
-    recent_gifts = active_gifts_query(event).order_by(Gift.created_at.desc(), Gift.id.desc()).limit(5).all()
+    recent_gifts = active_gifts_query(event).order_by(Gift.created_at.desc(), Gift.id.desc()).limit(10).all()
     used_envelope_numbers_by_side = {
         side: [
             row.envelope_no
