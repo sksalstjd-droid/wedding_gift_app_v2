@@ -229,11 +229,12 @@
 
     <aside class="recent-section input-side-panel">
         <h3 class="small-section-title">최근 입력</h3>
+        <div class="recent-panel-body">
         {% if recent_gifts %}
             <div class="recent-list record-list">
                 {% for gift in recent_gifts %}
                     <article
-                        class="record-card recent-card {{ 'groom-record' if gift.side == 'b' else 'bride-record' }}"
+                        class="record-card recent-card {{ 'groom-record' if gift.side == 'b' else 'bride-record' }}{% if loop.index > 5 %} recent-extra-card{% endif %}"
                         data-recent-card
                         data-relation="{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '' }}"
                     >
@@ -283,13 +284,48 @@
                                 <span class="record-side-text {{ 'groom-text' if gift.side == 'b' else 'bride-text' }}">
                                     {{ event.side_label(gift.side) }}
                                 </span>
-                                <span data-recent-relation>{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '미분류' }}</span>
+                                <span class="record-side-short {{ 'groom-text' if gift.side == 'b' else 'bride-text' }}">
+                                    {{ event.side_label(gift.side) }}
+                                </span>
+                                <span class="record-relation-value" data-recent-relation>{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '미분류' }}</span>
                                 {% if gift.memo and gift.memo.strip() %}<span>메모 있음</span>{% endif %}
                             </div>
                             <div class="record-ticket">
                                 <i class="bi bi-ticket-perforated"></i>
                                 식권 {{ gift.meal_ticket_count }}장
                             </div>
+                            {% if gift.memo and gift.memo.strip() %}
+                                <div class="recent-memo-preview">메모: {{ gift.memo.strip() }}</div>
+                            {% endif %}
+                            {% if event.status != 'archived' %}
+                                <div class="recent-pc-actions">
+                                    <a
+                                        href="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id, return_url=request.path) }}"
+                                        class="recent-pc-action-button"
+                                        title="수정"
+                                        aria-label="수정"
+                                    >
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        <span class="sr-only">수정</span>
+                                    </a>
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('event.delete_gift', event_code=event.event_code, gift_id=gift.id) }}"
+                                        data-app-confirm
+                                        data-confirm-title="이 내역을 삭제할까요?"
+                                        data-confirm-message="삭제한 내역은 목록, 통계에서 제외됩니다."
+                                        data-confirm-text="삭제"
+                                        data-cancel-text="취소"
+                                        data-confirm-danger="1"
+                                    >
+                                        <input type="hidden" name="return_url" value="{{ request.path }}">
+                                        <button type="submit" class="recent-pc-action-button danger" title="삭제" aria-label="삭제">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                            <span class="sr-only">삭제</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endif %}
                         </div>
                     </article>
                 {% endfor %}
@@ -297,6 +333,7 @@
         {% else %}
             <div class="empty-box">아직 입력된 내역이 없습니다.</div>
         {% endif %}
+        </div>
     </aside>
     </div>
 </section>

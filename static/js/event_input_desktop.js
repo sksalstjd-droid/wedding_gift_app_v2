@@ -54,6 +54,7 @@
         ".relation-add-button",
         ".relation-manage-button",
         ".relation-delete-mark",
+        ".input-side-panel .recent-card .recent-pc-action-button",
     ].join(","));
 
     if (ticketInput) {

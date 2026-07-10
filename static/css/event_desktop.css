@@ -5,7 +5,14 @@
  */
 
 .relation-manage-button,
-.relation-delete-mark {
+.relation-delete-mark,
+.record-side-short,
+.recent-memo-preview,
+.recent-pc-actions {
+    display: none;
+}
+
+.recent-extra-card {
     display: none;
 }
 
@@ -14,9 +21,14 @@
         --event-desktop-max: 1440px;
     }
 
+    body {
+        padding-bottom: 0;
+    }
+
     .app-shell {
         max-width: none;
         background: var(--bg);
+        overflow-x: hidden;
     }
 
     .main-content {
@@ -24,6 +36,7 @@
         max-width: var(--event-desktop-max);
         margin: 0 auto;
         padding: 0 24px 24px;
+        overflow-x: clip;
     }
 
     .event-app-header {
@@ -35,8 +48,8 @@
     }
 
     .event-desktop-topbar {
-        width: 100vw;
-        margin: 0 calc(50% - 50vw) 18px;
+        width: auto;
+        margin: 0 -24px 18px;
         border-bottom: 1px solid var(--line);
         background: rgba(255, 255, 255, 0.9);
         box-shadow: 0 1px 10px rgba(58, 43, 46, 0.04);
@@ -202,6 +215,7 @@
         grid-template-columns: 480px minmax(0, 1fr);
         align-items: start;
         gap: 24px;
+        min-width: 0;
     }
 
     .input-form-panel,
@@ -306,7 +320,13 @@
     .input-side-panel {
         position: sticky;
         top: 24px;
+        display: flex;
+        flex-direction: column;
         margin-top: 0;
+        height: 700px;
+        min-height: 0;
+        max-height: none;
+        overflow: hidden;
         padding: 18px;
         border: 1px solid var(--line);
         border-radius: 20px;
@@ -315,15 +335,181 @@
     }
 
     .input-side-panel .small-section-title {
+        flex: 0 0 auto;
         margin-bottom: 2px;
         font-size: 17px;
+    }
+
+    .input-side-panel .recent-panel-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding-right: 2px;
     }
 
     .input-side-panel .recent-list {
         gap: 10px;
     }
 
+    .input-side-panel .recent-card,
+    .input-side-panel .recent-extra-card {
+        display: grid;
+        grid-template-columns: auto auto minmax(72px, max-content) minmax(58px, 1fr) auto auto auto;
+        grid-template-areas:
+            "envelope side name relation amount ticket actions"
+            ". . memo memo memo memo actions";
+        align-items: center;
+        column-gap: 8px;
+        row-gap: 5px;
+        padding: 10px 12px;
+    }
+
+    .input-side-panel .recent-card .record-main-row,
+    .input-side-panel .recent-card .record-sub-row,
+    .input-side-panel .recent-card .record-person,
+    .input-side-panel .recent-card .record-right,
+    .input-side-panel .recent-card .record-meta {
+        display: contents;
+    }
+
+    .input-side-panel .recent-card .record-envelope {
+        grid-area: envelope;
+    }
+
+    .input-side-panel .recent-card .record-side-text,
+    .input-side-panel .recent-card .record-meta span:not(.record-side-short):not(.record-relation-value) {
+        display: none;
+    }
+
+    .input-side-panel .recent-card .record-side-short {
+        grid-area: side;
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        min-width: 46px;
+        color: var(--primary-dark);
+        font-size: 12px;
+        font-weight: 950;
+        white-space: nowrap;
+    }
+
+    .input-side-panel .recent-card .record-side-short::after,
+    .input-side-panel .recent-card .record-name::after {
+        content: "·";
+        margin-left: 8px;
+        color: var(--muted);
+        font-weight: 800;
+    }
+
+    .input-side-panel .recent-card.groom-record .record-side-short {
+        color: var(--text-groom);
+    }
+
+    .input-side-panel .recent-card .record-name {
+        grid-area: name;
+        min-width: 0;
+        overflow: hidden;
+        font-size: 14px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .input-side-panel .recent-card .record-amount {
+        grid-area: amount;
+        justify-self: end;
+        font-size: 14px;
+        white-space: nowrap;
+    }
+
+    .input-side-panel .recent-card .record-ticket {
+        grid-area: ticket;
+        justify-self: start;
+        padding: 3px 7px;
+        font-size: 12px;
+    }
+
+    .input-side-panel .recent-card .record-relation-value {
+        grid-area: relation;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 850;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .input-side-panel .recent-card .recent-memo-preview {
+        grid-area: memo;
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 750;
+        line-height: 1.35;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .input-side-panel .recent-card .record-menu {
+        display: none;
+    }
+
+    .input-side-panel .recent-card .recent-pc-actions {
+        grid-area: actions;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 5px;
+        justify-self: end;
+        align-self: center;
+        min-width: 65px;
+    }
+
+    .input-side-panel .recent-card .recent-pc-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface-raised);
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 850;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .input-side-panel .recent-card .recent-pc-action-button:hover {
+        border-color: rgba(216, 111, 136, 0.28);
+        background: var(--surface-primary-soft);
+        color: var(--primary-dark);
+    }
+
+    .input-side-panel .recent-card .recent-pc-action-button.danger {
+        border-color: rgba(217, 83, 79, 0.18);
+        color: rgba(217, 83, 79, 0.86);
+    }
+
+    .input-side-panel .recent-card .recent-pc-action-button.danger:hover {
+        background: var(--surface-danger);
+        color: var(--danger);
+    }
+
     .input-side-panel .empty-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 0;
+        margin: auto 0;
         background: rgba(255, 255, 255, 0.78);
     }
 
