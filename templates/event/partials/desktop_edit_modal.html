@@ -1,0 +1,85 @@
+{% if event.status != 'archived' %}
+<div class="desktop-edit-modal-backdrop" id="desktopEditModal" hidden>
+    <section class="desktop-edit-modal" role="dialog" aria-modal="true" aria-labelledby="desktopEditModalTitle">
+        <div class="desktop-edit-modal-header">
+            <div>
+                <h2 id="desktopEditModalTitle">내역 수정</h2>
+                <p id="desktopEditModalSummary">선택한 내역을 수정합니다.</p>
+            </div>
+            <button type="button" class="desktop-edit-modal-close" data-edit-modal-close aria-label="닫기">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <form method="POST" id="desktopEditForm" class="desktop-edit-form" autocomplete="off" novalidate>
+            <input type="hidden" name="return_url" id="desktopEditReturnUrl">
+            <input type="hidden" name="relation_custom" id="desktopEditRelationCustom">
+            <p class="desktop-edit-error" id="desktopEditError" role="alert" aria-live="polite" hidden></p>
+
+            <div class="desktop-edit-grid">
+                <label class="desktop-edit-field">
+                    <span>봉투번호</span>
+                    <input type="text" name="envelope_no" id="desktopEditEnvelopeNo" inputmode="numeric" autocomplete="off" required>
+                </label>
+
+                <div class="desktop-edit-field">
+                    <span>구분</span>
+                    <div class="desktop-edit-side-row">
+                        {% for side_option in side_options %}
+                            <input type="radio" id="desktop_edit_side_{{ side_option.value }}" name="side" value="{{ side_option.value }}">
+                            <label for="desktop_edit_side_{{ side_option.value }}">{{ '♥' if side_option.value == 'a' else '♡' }} {{ side_option.label }}</label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <label class="desktop-edit-field">
+                    <span>이름</span>
+                    <input type="text" name="name" id="desktopEditName" autocomplete="off" required>
+                </label>
+
+                <label class="desktop-edit-field">
+                    <span>금액</span>
+                    <div class="desktop-edit-money-row">
+                        <input type="text" name="amount" id="desktopEditAmount" inputmode="numeric" autocomplete="off" required>
+                        <strong>만원</strong>
+                    </div>
+                </label>
+
+                <div class="desktop-edit-field">
+                    <span>식권</span>
+                    <div class="desktop-edit-ticket-control">
+                        <button type="button" class="desktop-edit-ticket-btn" data-edit-ticket-delta="-1">−</button>
+                        <input type="text" name="meal_ticket_count" id="desktopEditTicket" inputmode="numeric" autocomplete="off" required>
+                        <button type="button" class="desktop-edit-ticket-btn" data-edit-ticket-delta="1">+</button>
+                    </div>
+                </div>
+
+                <label class="desktop-edit-field desktop-edit-memo-field">
+                    <span>메모</span>
+                    <textarea name="memo" id="desktopEditMemo" rows="3" placeholder="메모 입력"></textarea>
+                </label>
+            </div>
+
+            <div class="desktop-edit-relation-block">
+                <div class="desktop-edit-relation-title">관계</div>
+                <div class="desktop-edit-relation-grid" id="desktopEditRelationGrid">
+                    <button type="button" class="desktop-edit-relation-clear" data-edit-relation-clear>미분류</button>
+                    {% for category in relation_categories %}
+                        <input type="radio" id="desktop_edit_relation_{{ category.id }}" name="relation" class="desktop-edit-relation-radio" value="{{ category.name }}">
+                        <label for="desktop_edit_relation_{{ category.id }}">{{ category.name }}</label>
+                    {% endfor %}
+                </div>
+                <p class="desktop-edit-custom-relation" id="desktopEditCustomRelation" hidden></p>
+            </div>
+
+            <div class="desktop-edit-actions">
+                <button type="button" class="desktop-edit-cancel-button" data-edit-modal-close>취소</button>
+                <button type="submit" class="desktop-edit-save-button">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    수정 저장
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endif %}

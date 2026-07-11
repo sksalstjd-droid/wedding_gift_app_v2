@@ -234,9 +234,17 @@
             <div class="recent-list record-list">
                 {% for gift in recent_gifts %}
                     <article
+                        id="gift-{{ gift.id }}"
                         class="record-card recent-card {{ 'groom-record' if gift.side == 'b' else 'bride-record' }}{% if loop.index > 5 %} recent-extra-card{% endif %}"
                         data-recent-card
+                        data-gift-id="{{ gift.id }}"
+                        data-name="{{ gift.name }}"
+                        data-side="{{ gift.side }}"
+                        data-envelope="{{ gift.envelope_no }}"
+                        data-amount="{{ gift.amount }}"
+                        data-ticket="{{ gift.meal_ticket_count }}"
                         data-relation="{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '' }}"
+                        data-memo="{{ (gift.memo or '')|trim }}"
                     >
                         <div class="record-main-row">
                             <div class="record-person">
@@ -254,6 +262,8 @@
                                         <a
                                             href="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id, return_url=request.path) }}"
                                             class="record-menu-item"
+                                            data-edit-modal-trigger
+                                            data-base-edit-url="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
                                         >
                                             <i class="bi bi-pencil"></i>
                                             수정
@@ -302,6 +312,8 @@
                                     <a
                                         href="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id, return_url=request.path) }}"
                                         class="recent-pc-action-button"
+                                        data-edit-modal-trigger
+                                        data-base-edit-url="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
                                         title="수정"
                                         aria-label="수정"
                                     >
@@ -406,6 +418,7 @@
     </div>
 </div>
 {% endif %}
+{% include "event/partials/desktop_edit_modal.html" %}
 {% endblock %}
 
 {% block scripts %}
@@ -1075,5 +1088,6 @@
 })();
 </script>
 <script src="{{ url_for('static', filename='js/event_input_desktop.js') }}"></script>
+<script src="{{ url_for('static', filename='js/event_edit_modal.js') }}"></script>
 {% endif %}
 {% endblock %}

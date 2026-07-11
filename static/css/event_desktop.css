@@ -20,7 +20,8 @@
 .record-memo-cell,
 .record-created-cell,
 .record-ticket-short,
-.record-desktop-actions {
+.record-desktop-actions,
+.desktop-edit-modal-backdrop {
     display: none;
 }
 
@@ -514,6 +515,274 @@
     .record-desktop-action-button.danger:hover {
         background: var(--surface-danger);
         color: var(--danger);
+    }
+
+    body.desktop-edit-modal-open {
+        overflow: hidden;
+    }
+
+    .desktop-edit-modal-backdrop:not([hidden]) {
+        position: fixed;
+        inset: 0;
+        z-index: 1200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        background: rgba(41, 31, 30, 0.28);
+        backdrop-filter: blur(3px);
+    }
+
+    .desktop-edit-modal {
+        width: min(760px, calc(100vw - 56px));
+        max-height: min(820px, calc(100vh - 56px));
+        overflow: auto;
+        border: 1px solid rgba(216, 111, 136, 0.2);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 24px 70px rgba(80, 50, 40, 0.24);
+    }
+
+    .desktop-edit-modal-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 22px 24px 14px;
+        border-bottom: 1px solid rgba(226, 213, 207, 0.7);
+    }
+
+    .desktop-edit-modal-header h2 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+    .desktop-edit-modal-header p {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 750;
+    }
+
+    .desktop-edit-modal-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-raised);
+        color: var(--muted);
+        cursor: pointer;
+    }
+
+    .desktop-edit-form {
+        padding: 20px 24px 24px;
+    }
+
+    .desktop-edit-error {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        border: 1px solid rgba(217, 83, 79, 0.22);
+        border-radius: 12px;
+        background: var(--surface-danger);
+        color: var(--danger);
+        font-size: 13px;
+        font-weight: 850;
+    }
+
+    .desktop-edit-error[hidden] {
+        display: none;
+    }
+
+    .desktop-edit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px;
+    }
+
+    .desktop-edit-field {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 850;
+    }
+
+    .desktop-edit-field input,
+    .desktop-edit-field textarea {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--text);
+        font: inherit;
+        font-weight: 750;
+    }
+
+    .desktop-edit-field input {
+        height: 42px;
+        padding: 0 12px;
+    }
+
+    .desktop-edit-field textarea {
+        min-height: 92px;
+        padding: 11px 12px;
+        resize: vertical;
+    }
+
+    .desktop-edit-money-row,
+    .desktop-edit-ticket-control,
+    .desktop-edit-side-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .desktop-edit-money-row input {
+        flex: 1;
+    }
+
+    .desktop-edit-money-row strong {
+        flex: 0 0 auto;
+        font-size: 14px;
+    }
+
+    .desktop-edit-side-row input,
+    .desktop-edit-relation-grid input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .desktop-edit-side-row label,
+    .desktop-edit-relation-grid label,
+    .desktop-edit-relation-clear {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 850;
+        cursor: pointer;
+    }
+
+    .desktop-edit-side-row label {
+        flex: 1;
+    }
+
+    .desktop-edit-relation-grid input:checked + label,
+    .desktop-edit-relation-clear.active {
+        border-color: rgba(216, 111, 136, 0.34);
+        background: var(--surface-primary-soft);
+        color: var(--primary-dark);
+    }
+
+    .desktop-edit-side-row input[value="a"]:checked + label {
+        border-color: var(--primary);
+        background: var(--surface-primary-soft);
+        color: var(--primary-dark);
+    }
+
+    .desktop-edit-side-row input[value="b"]:checked + label {
+        border-color: var(--line-groom);
+        background: var(--surface-groom-soft);
+        color: var(--text-groom);
+    }
+
+    .desktop-edit-ticket-control input {
+        flex: 1;
+        text-align: center;
+    }
+
+    .desktop-edit-ticket-btn {
+        flex: 0 0 42px;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--primary-dark);
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .desktop-edit-memo-field {
+        grid-column: 1 / -1;
+    }
+
+    .desktop-edit-relation-block {
+        margin-top: 16px;
+    }
+
+    .desktop-edit-relation-title {
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 900;
+    }
+
+    .desktop-edit-relation-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .desktop-edit-relation-clear {
+        border-style: dashed;
+    }
+
+    .desktop-edit-custom-relation {
+        margin: 8px 0 0;
+        color: var(--primary-dark);
+        font-size: 12px;
+        font-weight: 850;
+    }
+
+    .desktop-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .desktop-edit-cancel-button,
+    .desktop-edit-save-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 112px;
+        height: 42px;
+        border-radius: 13px;
+        font-size: 14px;
+        font-weight: 900;
+        cursor: pointer;
+    }
+
+    .desktop-edit-cancel-button {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+    }
+
+    .desktop-edit-save-button {
+        border: 0;
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(216, 111, 136, 0.24);
+    }
+
+    .desktop-edit-save-button:disabled {
+        opacity: 0.72;
+        cursor: wait;
     }
 
     .input-page {

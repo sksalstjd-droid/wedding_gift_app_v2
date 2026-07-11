@@ -74,7 +74,9 @@
         <div class="record-list" id="recordList">
             {% for gift in gifts %}
                 <article
+                    id="gift-{{ gift.id }}"
                     class="record-card {{ 'groom-record' if gift.side == 'b' else 'bride-record' }}"
+                    data-gift-id="{{ gift.id }}"
                     data-search-text="#{{ gift.envelope_no }} {{ gift.name }} {{ event.side_label(gift.side) }} {{ gift.relation or '' }} {{ gift.memo or '' }}"
                     data-name="{{ gift.name }}"
                     data-side="{{ gift.side }}"
@@ -99,6 +101,7 @@
                                         href="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
                                         class="record-menu-item"
                                         data-edit-link
+                                        data-edit-modal-trigger
                                         data-base-edit-url="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
                                     >수정</a>
                                     <form
@@ -143,6 +146,7 @@
                                     href="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
                                     class="record-desktop-action-button"
                                     data-edit-link
+                                    data-edit-modal-trigger
                                     data-base-edit-url="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id) }}"
                                     title="수정"
                                     aria-label="수정"
@@ -180,6 +184,7 @@
         </div>
     {% endif %}
 </section>
+{% include "event/partials/desktop_edit_modal.html" %}
 {% endblock %}
 {% block scripts %}
 <script>
@@ -458,4 +463,5 @@
     restoreListScrollOnce();
 })();
 </script>
+<script src="{{ url_for('static', filename='js/event_edit_modal.js') }}"></script>
 {% endblock %}

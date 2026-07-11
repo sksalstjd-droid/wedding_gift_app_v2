@@ -297,6 +297,7 @@ def records(event_code: str):
         inputter_name=inputter_name,
         gifts=gifts,
         relation_filter_options=get_relation_filter_options(event),
+        relation_categories=get_active_relationship_categories(event),
         side_options=side_options(event),
         side_order=event.ordered_sides(),
     )
@@ -314,7 +315,21 @@ def edit_gift(event_code: str, gift_id: int):
         return redirect(url_for("event.records", event_code=event.event_code))
 
     if request.method == "POST":
-        archived_response = block_archived_write(event)
+        is_ajax_edit = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+        def edit_error(message: str, status: int = 400):
+            if is_ajax_edit:
+                return jsonify({"ok": False, "message": message}), status
+            flash(message, "error")
+            return redirect(request.url)
+
+        def edit_success(redirect_url: str):
+            flash("내역이 수정되었습니다.", "success")
+            if is_ajax_edit:
+                return jsonify({"ok": True, "redirect_url": redirect_url})
+            return redirect(redirect_url)
+
+        archived_response = block_archived_write(event, json_response=is_ajax_edit)
         if archived_response:
             return archived_response
         side = request.form.get("side", gift.side)
@@ -326,16 +341,13 @@ def edit_gift(event_code: str, gift_id: int):
             amount = int(amount_raw) * 10000
             meal_ticket_count = int(request.form.get("meal_ticket_count", gift.meal_ticket_count))
         except ValueError:
-            flash("봉투번호, 금액, 식권 수를 숫자로 입력해 주세요.", "error")
-            return redirect(request.url)
+            return edit_error("봉투번호, 금액, 식권 수를 숫자로 입력해 주세요.")
         number_error = gift_number_validation_message(envelope_no, amount, meal_ticket_count)
         if number_error:
-            flash(number_error, "error")
-            return redirect(request.url)
+            return edit_error(number_error)
         name = request.form.get("name", "").strip()
         if not name:
-            flash("이름을 입력해 주세요.", "error")
-            return redirect(request.url)
+            return edit_error("이름을 입력해 주세요.")
 
         duplicate = (
             active_gifts_query(event)
@@ -343,8 +355,7 @@ def edit_gift(event_code: str, gift_id: int):
             .first()
         )
         if duplicate:
-            flash(duplicate_envelope_message(side, envelope_no), "error")
-            return redirect(request.url)
+            return edit_error(duplicate_envelope_message(side, envelope_no))
 
         before_values = gift_update_values(gift)
         gift.side = side
@@ -356,8 +367,7 @@ def edit_gift(event_code: str, gift_id: int):
         relation_custom = request.form.get("relation_custom", "").strip()
         relation = normalize_relation(relation_custom or relation_preset)
         if relation_name_too_long(relation):
-            flash(RELATION_NAME_LENGTH_MESSAGE, "error")
-            return redirect(request.url)
+            return edit_error(RELATION_NAME_LENGTH_MESSAGE)
         gift.relation = relation
         gift.memo = request.form.get("memo", "").strip() or None
         gift.updated_by_name = inputter_name
@@ -377,12 +387,11 @@ def edit_gift(event_code: str, gift_id: int):
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            flash(duplicate_envelope_message(side, envelope_no), "error")
-            return redirect(request.url)
+            return edit_error(duplicate_envelope_message(side, envelope_no))
 
-        flash("내역이 수정되었습니다.", "success")
         return_url = request.form.get("return_url")
-        return redirect(return_url if is_safe_next_url(return_url) else url_for("event.records", event_code=event.event_code))
+        redirect_url = return_url if is_safe_next_url(return_url) else url_for("event.records", event_code=event.event_code)
+        return edit_success(redirect_url)
 
     return_url = request.args.get("return_url") or url_for("event.records", event_code=event.event_code)
     return render_template(
