@@ -245,6 +245,10 @@
                         data-ticket="{{ gift.meal_ticket_count }}"
                         data-relation="{{ gift.relation.strip() if gift.relation and gift.relation.strip() else '' }}"
                         data-memo="{{ (gift.memo or '')|trim }}"
+                        data-created-by="{{ gift.created_by_name or '-' }}"
+                        data-created-at="{{ gift.created_at|dt if gift.created_at else '-' }}"
+                        data-updated-by="{{ gift.updated_by_name or '-' }}"
+                        data-updated-at="{{ gift.updated_at|dt if gift.updated_at else '-' }}"
                     >
                         <div class="record-main-row">
                             <div class="record-person">

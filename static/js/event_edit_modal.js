@@ -9,13 +9,18 @@
     const form = document.getElementById("desktopEditForm");
     if (!modal || !form) return;
 
-    const summary = document.getElementById("desktopEditModalSummary");
+    const summarySide = document.getElementById("desktopEditModalSide");
+    const summaryTarget = document.getElementById("desktopEditModalTarget");
     const returnUrlInput = document.getElementById("desktopEditReturnUrl");
     const envelopeInput = document.getElementById("desktopEditEnvelopeNo");
     const nameInput = document.getElementById("desktopEditName");
     const amountInput = document.getElementById("desktopEditAmount");
     const ticketInput = document.getElementById("desktopEditTicket");
     const memoInput = document.getElementById("desktopEditMemo");
+    const createdBy = document.getElementById("desktopEditCreatedBy");
+    const createdAt = document.getElementById("desktopEditCreatedAt");
+    const updatedBy = document.getElementById("desktopEditUpdatedBy");
+    const updatedAt = document.getElementById("desktopEditUpdatedAt");
     const errorBox = document.getElementById("desktopEditError");
     const saveButton = form.querySelector(".desktop-edit-save-button");
     const relationCustomInput = document.getElementById("desktopEditRelationCustom");
@@ -125,17 +130,27 @@
         if (amountInput) amountInput.value = String(amountManwon || "");
         if (ticketInput) ticketInput.value = normalizePositiveInteger(card.dataset.ticket, "0");
         if (memoInput) memoInput.value = card.dataset.memo || "";
+        if (createdBy) createdBy.textContent = card.dataset.createdBy || "-";
+        if (createdAt) createdAt.textContent = card.dataset.createdAt || "-";
+        if (updatedBy) updatedBy.textContent = card.dataset.updatedBy || "-";
+        if (updatedAt) updatedAt.textContent = card.dataset.updatedAt || "-";
 
         sideRadios.forEach((radio) => {
             radio.checked = radio.value === side;
         });
         selectRelation(card.dataset.relation || "");
 
-        if (summary) {
+        if (summaryTarget) {
             const sideText = sideLabel(side);
             const envelopeNo = card.dataset.envelope || "";
             const name = card.dataset.name || "";
-            summary.textContent = `#${envelopeNo}${sideText ? ` · ${sideText}` : ""}${name ? ` · ${name}` : ""}`;
+            if (summarySide) {
+                summarySide.textContent = sideText;
+                summarySide.classList.toggle("bride-text", side === "a");
+                summarySide.classList.toggle("groom-text", side === "b");
+            }
+            const separator = sideText ? " · " : "";
+            summaryTarget.textContent = `${separator}${envelopeNo ? `#${envelopeNo} · ` : ""}${name || "선택한 내역"}님의 입력 정보를 수정합니다.`;
         }
 
         return true;
