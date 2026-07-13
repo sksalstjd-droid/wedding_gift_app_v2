@@ -31,6 +31,16 @@
     font-weight: 700;
 }
 
+.edit-subtitle .bride-text {
+    color: var(--primary-dark);
+    font-weight: 900;
+}
+
+.edit-subtitle .groom-text {
+    color: var(--text-groom);
+    font-weight: 900;
+}
+
 .edit-form-card {
     display: flex;
     flex-direction: column;
@@ -137,6 +147,14 @@
     -webkit-touch-callout: none;
 }
 
+.edit-relation-grid label {
+    padding-inline: 5px;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .edit-side-row label {
     padding: 12px 8px;
 }
@@ -168,19 +186,18 @@
 
 .edit-relation-add-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 46px;
+    grid-template-columns: minmax(0, 1fr) 72px 48px;
     align-items: center;
     gap: 8px;
 }
 
 .edit-relation-add-button {
-    width: 46px;
     height: 46px;
     border: 1px solid rgba(214, 93, 141, 0.34);
     border-radius: var(--radius-md);
     background: var(--surface-bride-soft);
     color: var(--primary-dark);
-    font-size: 24px;
+    font-size: 13px;
     font-weight: 800;
     line-height: 1;
     cursor: pointer;
@@ -202,6 +219,46 @@
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
+}
+
+.edit-relation-manage-button {
+    height: 46px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.edit-relation-grid.is-managing label {
+    position: relative;
+    padding-right: 25px;
+    border-color: rgba(216, 111, 136, 0.34);
+    background: rgba(255, 247, 250, 0.82);
+    color: var(--text);
+}
+
+.edit-relation-delete-mark {
+    display: none;
+}
+
+.edit-relation-grid.is-managing .edit-relation-delete-mark {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: rgba(216, 111, 136, 0.14);
+    color: var(--primary-dark);
+    font-size: 14px;
+    font-weight: 900;
+    line-height: 1;
 }
 
 .edit-relation-title-row {

@@ -493,6 +493,61 @@
     transform: scale(0.98);
 }
 
+@media (max-width: 1199px) {
+    .relation-add-row {
+        grid-template-columns: minmax(0, 1fr) 36px 48px;
+    }
+
+    #giftInputForm .relation-add-button {
+        padding: 0;
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    #giftInputForm .relation-add-button-label {
+        display: none;
+    }
+
+    #giftInputForm .relation-manage-button {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 900;
+    }
+
+    #giftInputForm.is-mobile-relation-managing .relation-button {
+        position: relative;
+        padding-right: 25px;
+        border-color: rgba(216, 111, 136, 0.34);
+        background: rgba(255, 247, 250, 0.82);
+        color: var(--text);
+    }
+
+    #giftInputForm.is-mobile-relation-managing .relation-delete-mark {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 17px;
+        height: 17px;
+        transform: translateY(-50%);
+        border-radius: 999px;
+        background: rgba(216, 111, 136, 0.14);
+        color: var(--primary-dark);
+        font-size: 14px;
+        font-weight: 900;
+        line-height: 1;
+    }
+}
+
 .relation-add-notice {
     grid-column: 2;
     margin-top: 4px;

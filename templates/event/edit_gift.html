@@ -10,22 +10,12 @@
             내역으로
         </a>
         <h2 class="edit-title">축의금 수정</h2>
-        <p class="edit-subtitle">#{{ gift.envelope_no }} {{ gift.name }}님의 입력 정보를 수정합니다.</p>
+        <p class="edit-subtitle"><span class="{{ 'groom-text' if gift.side == 'b' else 'bride-text' }}">{{ event.side_label(gift.side) }}</span> · #{{ gift.envelope_no }} · {{ gift.name }}님의 입력 정보를 수정합니다.</p>
     </div>
 
     <form method="POST" action="{{ url_for('event.edit_gift', event_code=event.event_code, gift_id=gift.id, return_url=return_url) }}" class="edit-form" autocomplete="off">
         <input type="hidden" name="return_url" value="{{ return_url }}">
         <div class="form-card edit-form-card">
-            <div class="edit-field">
-                <span>봉투번호</span>
-                <input type="text" name="envelope_no" value="{{ gift.envelope_no }}" min="1" inputmode="numeric" autocomplete="off" required>
-            </div>
-
-            <div class="edit-field">
-                <span>이름</span>
-                <input type="text" name="name" value="{{ gift.name }}" required>
-            </div>
-
             <div class="edit-field">
                 <span>구분</span>
                 <div class="edit-side-row">
@@ -34,6 +24,16 @@
                         <label for="edit_side_{{ side_option.value }}">{{ '♥' if side_option.value == 'a' else '♡' }} {{ side_option.label }}</label>
                     {% endfor %}
                 </div>
+            </div>
+
+            <div class="edit-field">
+                <span>봉투번호</span>
+                <input type="text" name="envelope_no" value="{{ gift.envelope_no }}" min="1" inputmode="numeric" autocomplete="off" required>
+            </div>
+
+            <div class="edit-field">
+                <span>이름</span>
+                <input type="text" name="name" value="{{ gift.name }}" required>
             </div>
 
             <div class="edit-field">
@@ -56,13 +56,6 @@
             <div class="edit-field wide-field">
                 <div class="edit-relation-title-row">
                     <span>관계</span>
-                    <button type="button" class="relation-help-button" data-relation-help-button aria-label="관계 도움말" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 10.8v5" />
-                            <path d="M12 7.6h.01" />
-                        </svg>
-                    </button>
                 </div>
                 <div class="edit-relation-grid" id="editRelationGrid">
                     {% for category in relation_categories %}
@@ -78,11 +71,6 @@
                 </div>
             </div>
 
-            <div class="relation-help-popover" data-relation-help-popover hidden>
-                <p>새 관계는 + 추가로 만들 수 있습니다.</p>
-                <p>관계 버튼은 길게 눌러 삭제합니다.</p>
-            </div>
-
             <div class="edit-field wide-field">
                 <span>관계 추가</span>
                 <div class="edit-relation-add-row">
@@ -91,9 +79,10 @@
                         id="editRelationCustomInput"
                         name="relation_custom"
                         value="{% if gift.relation and gift.relation not in relation_options %}{{ gift.relation }}{% endif %}"
-                        placeholder="추가할 관계 입력   예) 동아리"
+                        placeholder="추가할 관계 입력"
                     >
-                    <button type="button" class="edit-relation-add-button" id="editRelationAddButton" aria-label="관계 추가">+</button>
+                    <button type="button" class="edit-relation-add-button" id="editRelationAddButton" aria-label="관계 추가">+ 추가</button>
+                    <button type="button" class="edit-relation-manage-button" id="editRelationManageButton" aria-label="관계 관리" aria-pressed="false">관리</button>
                 </div>
             </div>
 
@@ -125,10 +114,8 @@
     const editRelationGrid = document.getElementById("editRelationGrid");
     const editRelationCustomInput = document.getElementById("editRelationCustomInput");
     const editRelationAddButton = document.getElementById("editRelationAddButton");
-    const relationHelpButtons = Array.from(document.querySelectorAll("[data-relation-help-button]"));
-    const relationHelpPopover = document.querySelector("[data-relation-help-popover]");
-    const relationLongPressDuration = 1200;
-    let relationLongPressTimer = null;
+    const editRelationManageButton = document.getElementById("editRelationManageButton");
+    let isEditRelationManaging = false;
 
     function getRelationRadios() {
         return Array.from(document.querySelectorAll(".edit-relation-radio"));
@@ -160,6 +147,7 @@
         label.textContent = relationName;
         editRelationGrid.appendChild(radio);
         editRelationGrid.appendChild(label);
+        if (isEditRelationManaging) ensureEditRelationDeleteMarks();
         return radio;
     }
     function applyAddedRelation() {
@@ -237,47 +225,44 @@
         // Edit-only cleanup: remove the option from the current form. Input mode also updates recent cards.
         removeRelationOption(label);
     }
-    function handleRelationLongPress(label) {
-        label.dataset.longPressHandled = "1";
-        window.setTimeout(() => { label.dataset.longPressHandled = ""; }, 700);
-        if (label.dataset.temporaryRelation === "1") {
-            removeRelationOption(label);
-            return;
-        }
-        deleteSavedRelation(label);
-    }
-    function startRelationLongPress(label) {
-        if (!label || label.dataset.customRelation !== "1") return;
-        clearRelationLongPress();
-        relationLongPressTimer = window.setTimeout(() => {
-            relationLongPressTimer = null;
-            handleRelationLongPress(label);
-        }, relationLongPressDuration);
-    }
-    function clearRelationLongPress() {
-        if (relationLongPressTimer) {
-            window.clearTimeout(relationLongPressTimer);
-            relationLongPressTimer = null;
-        }
+    function ensureEditRelationDeleteMarks() {
+        editRelationGrid?.querySelectorAll("label[data-custom-relation='1']").forEach((label) => {
+            if (label.querySelector(".edit-relation-delete-mark")) return;
+            const mark = document.createElement("span");
+            mark.className = "edit-relation-delete-mark";
+            mark.textContent = "×";
+            mark.setAttribute("aria-hidden", "true");
+            label.appendChild(mark);
+        });
     }
 
+    function setEditRelationManageMode(enabled) {
+        isEditRelationManaging = enabled;
+        editRelationGrid?.classList.toggle("is-managing", enabled);
+        editRelationManageButton.textContent = enabled ? "완료" : "관리";
+        editRelationManageButton.setAttribute("aria-pressed", enabled ? "true" : "false");
+        if (enabled) ensureEditRelationDeleteMarks();
+    }
+
+    editRelationManageButton?.addEventListener("click", () => {
+        setEditRelationManageMode(!isEditRelationManaging);
+    });
+
     if (editRelationGrid) {
-        editRelationGrid.addEventListener("pointerdown", (event) => {
-            const label = event.target.closest("label[data-custom-relation='1']");
-            if (label && editRelationGrid.contains(label)) startRelationLongPress(label);
-        });
-        ["pointerup", "pointerleave", "pointercancel"].forEach((eventName) => {
-            editRelationGrid.addEventListener(eventName, clearRelationLongPress);
-        });
         editRelationGrid.addEventListener("contextmenu", (event) => {
             if (event.target.closest("label[data-custom-relation='1']")) event.preventDefault();
         });
-        editRelationGrid.addEventListener("click", (event) => {
+        editRelationGrid.addEventListener("click", async (event) => {
             const label = event.target.closest("label");
             if (!label || !editRelationGrid.contains(label)) return;
-            if (label.dataset.longPressHandled === "1") {
+            if (isEditRelationManaging) {
                 event.preventDefault();
-                label.dataset.longPressHandled = "";
+                if (!event.target.closest(".edit-relation-delete-mark")) return;
+                if (label.dataset.temporaryRelation === "1") {
+                    removeRelationOption(label);
+                } else {
+                    await deleteSavedRelation(label);
+                }
                 return;
             }
             const radio = getRadioByLabel(label);
@@ -292,52 +277,6 @@
     }
     getRelationRadios().forEach((radio) => radio.addEventListener("change", clearRelationCustomInput));
     if (editRelationAddButton) editRelationAddButton.addEventListener("click", applyAddedRelation);
-
-    function closeRelationHelp() {
-        if (!relationHelpPopover) return;
-        relationHelpPopover.hidden = true;
-        relationHelpButtons.forEach((button) => button.setAttribute("aria-expanded", "false"));
-    }
-
-    function openRelationHelp(button) {
-        // Edit popovers are positioned to the right of the icon; input mode uses a below-icon placement.
-        // If this is shared later, keep the placement as an explicit option.
-        if (!relationHelpPopover) return;
-        const rect = button.getBoundingClientRect();
-        const edgePadding = 6;
-        const popoverMaxWidth = Math.min(272, window.innerWidth - edgePadding * 2);
-        const rightSideLeft = rect.right + 5;
-        relationHelpPopover.style.width = "";
-        relationHelpPopover.style.maxWidth = `${popoverMaxWidth}px`;
-        relationHelpPopover.hidden = false;
-        const popoverWidth = relationHelpPopover.offsetWidth;
-        const left = Math.min(
-            Math.max(edgePadding, rightSideLeft),
-            Math.max(edgePadding, window.innerWidth - popoverWidth - edgePadding)
-        );
-        relationHelpPopover.style.left = `${left}px`;
-        relationHelpPopover.style.top = `${rect.top + window.scrollY}px`;
-        relationHelpButtons.forEach((item) => item.setAttribute("aria-expanded", item === button ? "true" : "false"));
-    }
-
-    relationHelpButtons.forEach((button) => {
-        button.addEventListener("click", (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            if (relationHelpPopover && !relationHelpPopover.hidden && button.getAttribute("aria-expanded") === "true") {
-                closeRelationHelp();
-                return;
-            }
-            openRelationHelp(button);
-        });
-    });
-    document.addEventListener("click", (event) => {
-        if (event.target.closest("[data-relation-help-button]") || event.target.closest("[data-relation-help-popover]")) return;
-        closeRelationHelp();
-    });
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") closeRelationHelp();
-    });
 
     const editTicketInput = document.getElementById("editTicketInput");
     const editTicketMinus = document.getElementById("editTicketMinus");

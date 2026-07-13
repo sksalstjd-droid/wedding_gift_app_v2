@@ -157,13 +157,6 @@
             <div class="compact-relation-block">
                 <div class="compact-label relation-title">
                     <span>관계</span>
-                    <button type="button" class="relation-help-button" data-relation-help-button aria-label="관계 도움말" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                            <circle cx="12" cy="12" r="9" />
-                            <path d="M12 10.8v5" />
-                            <path d="M12 7.6h.01" />
-                        </svg>
-                    </button>
                 </div>
                 <div class="relation-buttons compact-relation-buttons">
                     {% for category in relation_categories %}
@@ -193,7 +186,7 @@
                         data-length-message="{{ relation_name_length_message }}"
                         tabindex="-1"
                     >
-                    <button type="button" class="relation-add-button" id="relationAddButton">+ 추가</button>
+                    <button type="button" class="relation-add-button" id="relationAddButton" title="관계 추가" aria-label="관계 추가"><span>+</span><span class="relation-add-button-label"> 추가</span></button>
                     <button type="button" class="relation-manage-button" id="relationManageButton" title="관계 관리" aria-label="관계 관리">관리</button>
                 </div>
                 <div class="relation-add-notice" id="relationAddNotice" hidden></div>
@@ -211,11 +204,6 @@
                     tabindex="-1"
                 >
             </div>
-        </div>
-
-        <div class="relation-help-popover" data-relation-help-popover hidden>
-            <p>새 관계는 + 추가로 만들 수 있습니다.</p>
-            <p>관계 버튼은 길게 눌러 삭제합니다.</p>
         </div>
 
         <div class="fixed-submit-area">
@@ -445,9 +433,8 @@
     const relationAddNotice = document.getElementById("relationAddNotice");
     const relationAddUrl = relationAddRow?.dataset.relationAddUrl || "";
     const relationNameMaxLength = Number(relationCustomInput?.dataset.maxLength || 7);
-    const relationHelpButtons = Array.from(document.querySelectorAll("[data-relation-help-button]"));
-    const relationHelpPopover = document.querySelector("[data-relation-help-popover]");
-    let relationLongPressTimer = null;
+    const relationManageButton = document.getElementById("relationManageButton");
+    let isMobileRelationManaging = false;
     const envelopeNoInput = document.getElementById("envelopeNoInput");
     const envelopePrefix = document.getElementById("envelopePrefix");
     const envelopePrefixText = document.getElementById("envelopePrefixText");
@@ -827,43 +814,18 @@
     }
     window.__eventInputDeleteRelation = deleteRelationFromInput;
 
-    function clearRelationLongPress() {
-        if (relationLongPressTimer) {
-            window.clearTimeout(relationLongPressTimer);
-            relationLongPressTimer = null;
-        }
-    }
-
     function bindRelationButton(label) {
-        function startRelationLongPress() {
-            if (label.dataset.relationDelete !== "1") return;
-            clearRelationLongPress();
-            relationLongPressTimer = window.setTimeout(() => {
-                relationLongPressTimer = null;
-                label.dataset.longPressHandled = "1";
-                window.setTimeout(() => { label.dataset.longPressHandled = ""; }, 700);
-                deleteRelationFromInput(label);
-            }, 1200);
-        }
-
         function toggleRelationSelection(event) {
             event.preventDefault();
-            clearRelationLongPress();
-            if (label.dataset.longPressHandled === "1") {
-                label.dataset.longPressHandled = "";
-                return;
-            }
+            if (isMobileRelationManaging) return;
             const radio = document.getElementById(label.getAttribute("for"));
             if (!radio) return;
             const wasChecked = radio.checked;
             clearRelationSelection();
             radio.checked = !wasChecked;
         }
-        label.addEventListener("touchstart", (event) => { event.preventDefault(); startRelationLongPress(); }, { passive: false });
-        label.addEventListener("mousedown", (event) => { event.preventDefault(); startRelationLongPress(); });
-        ["touchend", "touchcancel", "mouseup", "mouseleave"].forEach((eventName) => {
-            label.addEventListener(eventName, clearRelationLongPress);
-        });
+        label.addEventListener("touchstart", (event) => event.preventDefault(), { passive: false });
+        label.addEventListener("mousedown", (event) => event.preventDefault());
         label.addEventListener("contextmenu", (event) => event.preventDefault());
         label.addEventListener("touchend", toggleRelationSelection);
         label.addEventListener("mouseup", toggleRelationSelection);
@@ -871,6 +833,49 @@
     }
 
     document.querySelectorAll(".relation-button").forEach(bindRelationButton);
+
+    function relationLabels() {
+        return Array.from(relationButtonsContainer?.querySelectorAll(".relation-button") || []);
+    }
+
+    function ensureMobileRelationDeleteMarks() {
+        relationLabels().forEach((label) => {
+            if (label.querySelector(".relation-delete-mark")) return;
+            const mark = document.createElement("span");
+            mark.className = "relation-delete-mark";
+            mark.textContent = "×";
+            mark.setAttribute("aria-hidden", "true");
+            label.appendChild(mark);
+        });
+    }
+
+    function setMobileRelationManageMode(enabled) {
+        if (isDesktopInputViewport) return;
+        isMobileRelationManaging = enabled;
+        form.classList.toggle("is-mobile-relation-managing", enabled);
+        relationManageButton.textContent = enabled ? "완료" : "관리";
+        relationManageButton.setAttribute("aria-pressed", enabled ? "true" : "false");
+        if (enabled) ensureMobileRelationDeleteMarks();
+    }
+
+    relationManageButton?.addEventListener("click", () => {
+        setMobileRelationManageMode(!isMobileRelationManaging);
+    });
+
+    function handleMobileRelationManagement(event) {
+        if (!isMobileRelationManaging) return;
+        const label = event.target.closest(".relation-button");
+        if (!label || !relationButtonsContainer?.contains(label)) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (event.target.closest(".relation-delete-mark")) {
+            deleteRelationFromInput(label);
+        }
+    }
+
+    ["touchend", "mouseup", "click"].forEach((eventName) => {
+        relationButtonsContainer?.addEventListener(eventName, handleMobileRelationManagement, true);
+    });
 
     relationAddButton?.addEventListener("click", addRelationFromInput);
     relationCustomInput?.addEventListener("keydown", async (event) => {
@@ -885,49 +890,6 @@
         await showRelationLengthError();
         relationCustomInput.focus();
         relationCustomInput.select();
-    });
-
-    function closeRelationHelp() {
-        if (!relationHelpPopover) return;
-        relationHelpPopover.hidden = true;
-        relationHelpButtons.forEach((button) => button.setAttribute("aria-expanded", "false"));
-    }
-
-    function openRelationHelp(button) {
-        // Input popovers are positioned below the icon; edit mode positions them to the side.
-        // If this is shared later, keep the placement as an explicit option.
-        if (!relationHelpPopover) return;
-        const rect = button.getBoundingClientRect();
-        const popoverWidth = Math.min(272, window.innerWidth - 48);
-        const left = Math.min(
-            Math.max(12, rect.left),
-            Math.max(12, window.innerWidth - popoverWidth - 12)
-        );
-        relationHelpPopover.style.width = "";
-        relationHelpPopover.style.maxWidth = `${popoverWidth}px`;
-        relationHelpPopover.style.left = `${left}px`;
-        relationHelpPopover.style.top = `${rect.bottom + window.scrollY + 8}px`;
-        relationHelpPopover.hidden = false;
-        relationHelpButtons.forEach((item) => item.setAttribute("aria-expanded", item === button ? "true" : "false"));
-    }
-
-    relationHelpButtons.forEach((button) => {
-        button.addEventListener("click", (event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            if (relationHelpPopover && !relationHelpPopover.hidden && button.getAttribute("aria-expanded") === "true") {
-                closeRelationHelp();
-                return;
-            }
-            openRelationHelp(button);
-        });
-    });
-    document.addEventListener("click", (event) => {
-        if (event.target.closest("[data-relation-help-button]") || event.target.closest("[data-relation-help-popover]")) return;
-        closeRelationHelp();
-    });
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") closeRelationHelp();
     });
 
     document.querySelectorAll('input[name="side"]').forEach((sideRadio) => {
