@@ -71,26 +71,47 @@
                             <h3 id="desktopEditRelationTitle">관계</h3>
                         </div>
                         <div class="desktop-edit-relation-grid" id="desktopEditRelationGrid">
-                            <button type="button" class="desktop-edit-relation-clear" data-edit-relation-clear>미분류</button>
                             {% for category in relation_categories %}
-                                <input type="radio" id="desktop_edit_relation_{{ category.id }}" name="relation" class="desktop-edit-relation-radio" value="{{ category.name }}">
-                                <label for="desktop_edit_relation_{{ category.id }}">{{ category.name }}</label>
+                                <div
+                                    class="desktop-edit-relation-option"
+                                    data-edit-relation-option
+                                    data-category-id="{{ category.id }}"
+                                    data-relation-name="{{ category.name }}"
+                                    data-check-url="{{ url_for('event.relationship_category_delete_status', event_code=event.event_code, category_id=category.id) }}"
+                                    data-delete-url="{{ url_for('event.delete_relationship_category', event_code=event.event_code, category_id=category.id) }}"
+                                >
+                                    <input type="radio" id="desktop_edit_relation_{{ category.id }}" name="relation" class="desktop-edit-relation-radio" value="{{ category.name }}">
+                                    <label for="desktop_edit_relation_{{ category.id }}">{{ category.name }}</label>
+                                    <button
+                                        type="button"
+                                        class="desktop-edit-relation-delete"
+                                        data-edit-relation-delete
+                                        title="{{ category.name }} 삭제"
+                                        aria-label="{{ category.name }} 삭제"
+                                        tabindex="-1"
+                                    >×</button>
+                                </div>
                             {% endfor %}
                         </div>
                         <p class="desktop-edit-custom-relation" id="desktopEditCustomRelation" hidden></p>
 
-                        {# Visual placeholder only. Relation add/manage behavior will be connected in a later task. #}
-                        <div class="desktop-edit-relation-tools" data-edit-relation-tools aria-label="관계 추가 및 관리 준비 영역">
+                        <div
+                            class="desktop-edit-relation-tools"
+                            data-edit-relation-tools
+                            data-add-url="{{ url_for('event.add_relationship_category', event_code=event.event_code) }}"
+                            aria-label="관계 추가 및 관리"
+                        >
                             <input
                                 type="text"
                                 class="desktop-edit-relation-add-input"
                                 placeholder="새 관계명 입력"
                                 aria-label="새 관계명 입력"
-                                disabled
+                                autocomplete="off"
                             >
-                            <button type="button" class="desktop-edit-relation-add-button" data-edit-relation-add disabled>+ 추가</button>
-                            <button type="button" class="desktop-edit-relation-manage-button" data-edit-relation-manage disabled>관리</button>
+                            <button type="button" class="desktop-edit-relation-add-button" data-edit-relation-add>+ 추가</button>
+                            <button type="button" class="desktop-edit-relation-manage-button" data-edit-relation-manage aria-pressed="false">관리</button>
                         </div>
+                        <p class="desktop-edit-relation-notice" id="desktopEditRelationNotice" aria-live="polite" hidden></p>
                     </section>
 
                     <section class="desktop-edit-history" aria-labelledby="desktopEditHistoryTitle">
