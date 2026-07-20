@@ -22,6 +22,21 @@
                 <strong>{{ summary.average_amount|money }}</strong>
             </article>
         </div>
+        {% if side_stats|length >= 2 and side_stats[0].count > 0 and side_stats[1].count > 0 %}
+            <section class="desktop-summary-side-strip" aria-label="접수 구분 현황">
+                <h2 class="desktop-summary-side-strip-title">접수 구분</h2>
+                <div class="desktop-summary-side-strip-panel">
+                    {% for row in side_stats %}
+                        <section class="desktop-summary-side-strip-item">
+                            <h3>{{ row.side }}</h3>
+                            <strong class="desktop-summary-side-strip-amount">{{ row.amount|money }}</strong>
+                            <span class="desktop-summary-side-strip-spacer" aria-hidden="true"></span>
+                            <p class="desktop-summary-side-strip-meta"><span>입력 <strong>{{ row.count }}건</strong></span><i aria-hidden="true">·</i><span>식권 <strong>{{ row.tickets }}장</strong></span></p>
+                        </section>
+                    {% endfor %}
+                        </div>
+            </section>
+        {% endif %}
     </section>
 
     <section class="desktop-summary-details" aria-label="세부 통계">
@@ -30,18 +45,12 @@
             <div class="desktop-summary-tabs" role="tablist" aria-label="세부 통계 선택">
                 <button type="button" role="tab" id="desktop-summary-tab-relation" aria-controls="desktop-summary-panel-relation" aria-selected="true" data-desktop-summary-tab="relation">관계별</button>
                 <button type="button" role="tab" id="desktop-summary-tab-amount" aria-controls="desktop-summary-panel-amount" aria-selected="false" data-desktop-summary-tab="amount">금액별</button>
-                <button type="button" role="tab" id="desktop-summary-tab-ticket-side" aria-controls="desktop-summary-panel-ticket-side" aria-selected="false" data-desktop-summary-tab="ticket-side">식권·접수</button>
+                <button type="button" role="tab" id="desktop-summary-tab-ticket-side" aria-controls="desktop-summary-panel-ticket-side" aria-selected="false" data-desktop-summary-tab="ticket-side">식권</button>
             </div>
         </div>
 
         <section class="desktop-summary-panel" id="desktop-summary-panel-relation" role="tabpanel" aria-labelledby="desktop-summary-tab-relation" data-desktop-summary-panel="relation">
             {% if relation_stats %}
-                {% set relation_max = namespace(count=0, amount=0, tickets=0) %}
-                {% for row in relation_stats %}
-                    {% if row.count > relation_max.count %}{% set relation_max.count = row.count %}{% endif %}
-                    {% if row.amount > relation_max.amount %}{% set relation_max.amount = row.amount %}{% endif %}
-                    {% if row.tickets > relation_max.tickets %}{% set relation_max.tickets = row.tickets %}{% endif %}
-                {% endfor %}
                 <div class="desktop-summary-split-layout">
                     <div class="desktop-summary-table desktop-summary-relation-table desktop-summary-data-table">
                         <div class="desktop-summary-table-head"><span>관계</span><span>건수</span><span>금액</span><span>식권</span></div>
@@ -57,17 +66,20 @@
                     <div class="desktop-summary-chart-section desktop-summary-relation-matrix">
                         <div class="desktop-summary-chart-section-heading">
                             <div>
-                                <h3>관계별 지표 비교</h3>
-                                <p>건수·금액·식권을 항목별 최대값 기준으로 비교합니다.</p>
+                                <h3>관계별 비중 비교</h3>
+                                <p>전체 건수·금액·식권에서 각 관계가 차지하는 비율입니다.</p>
                             </div>
                         </div>
-                        <div class="desktop-summary-matrix-head"><span>관계</span><span>건수</span><span>금액</span><span>식권</span></div>
+                        <div class="desktop-summary-matrix-head"><span>관계</span><span>건수 비중</span><span>금액 비중</span><span>식권 비중</span></div>
                         {% for row in relation_stats %}
+                            {% set count_share = ((row.count * 100 / summary.total_count) if summary.total_count else 0)|round(1) %}
+                            {% set amount_share = ((row.amount * 100 / summary.total_amount) if summary.total_amount else 0)|round(1) %}
+                            {% set ticket_share = ((row.tickets * 100 / summary.total_tickets) if summary.total_tickets else 0)|round(1) %}
                             <div class="desktop-summary-matrix-row">
                                 <span>{{ row.name }}</span>
-                                <i style="--bar-size: {{ (row.count * 100 / relation_max.count) if relation_max.count else 0 }}%"></i>
-                                <i style="--bar-size: {{ (row.amount * 100 / relation_max.amount) if relation_max.amount else 0 }}%"></i>
-                                <i style="--bar-size: {{ (row.tickets * 100 / relation_max.tickets) if relation_max.tickets else 0 }}%"></i>
+                                <span class="desktop-summary-matrix-metric"><i style="--bar-size: {{ count_share }}%"></i><strong>{{ count_share }}%</strong></span>
+                                <span class="desktop-summary-matrix-metric desktop-summary-matrix-metric-amount"><i style="--bar-size: {{ amount_share }}%"></i><strong>{{ amount_share }}%</strong></span>
+                                <span class="desktop-summary-matrix-metric desktop-summary-matrix-metric-ticket"><i style="--bar-size: {{ ticket_share }}%"></i><strong>{{ ticket_share }}%</strong></span>
                             </div>
                         {% endfor %}
                     </div>
@@ -87,7 +99,7 @@
             {% endfor %}
             <div class="desktop-summary-amount-detail-layout">
                 <div class="desktop-summary-amount-selector">
-                    <div class="desktop-summary-table-head"><span>금액대</span><span>건수</span><span>비율</span></div>
+                    <div class="desktop-summary-table-head"><span>금액대</span><span>건수</span><span aria-hidden="true"></span><span>비율</span></div>
                     {% for detail in summary.amount_band_details %}
                         <button
                             type="button"
@@ -97,7 +109,8 @@
                             {% if detail.count == 0 %}disabled{% endif %}
                         >
                             <span>{{ detail.label }}</span>
-                            <span class="desktop-summary-inline-bar"><strong>{{ detail.count }}건</strong><i><b style="--bar-size: {{ detail.percent_of_total_count }}%"></b></i></span>
+                            <strong class="desktop-summary-amount-option-count">{{ detail.count }}건</strong>
+                            <i class="desktop-summary-amount-option-bar"><b style="--bar-size: {{ detail.percent_of_total_count }}%"></b></i>
                             <span>{{ detail.percent_of_total_count }}%</span>
                         </button>
                     {% endfor %}
@@ -108,17 +121,16 @@
                             <section class="desktop-summary-amount-detail" data-amount-band-detail="{{ detail.key }}" {% if detail.key != amount_selection.key %}hidden{% endif %}>
                                 <div class="desktop-summary-amount-detail-heading">
                                     <h3>{{ detail.label }} 상세</h3>
-                                    <span>{{ detail.count }}건</span>
                                 </div>
                                 <div class="desktop-summary-amount-detail-grid">
                                     <div class="desktop-summary-amount-summary">
                                         <div class="desktop-summary-detail-metrics">
-                                            <div class="desktop-summary-detail-metric desktop-summary-detail-metric-primary"><span>총액</span><strong>{{ detail.total_amount|money }}</strong></div>
+                                            <div class="desktop-summary-detail-metric desktop-summary-detail-metric-primary"><span>총 금액</span><strong>{{ detail.total_amount|money }}</strong></div>
                                             <div class="desktop-summary-detail-metric"><span>입력 건수</span><strong>{{ detail.count }}건</strong></div>
-                                            <div class="desktop-summary-detail-metric"><span>전체 건수</span><strong>{{ detail.percent_of_total_count }}%</strong></div>
-                                            <div class="desktop-summary-detail-metric"><span>전체 금액</span><strong>{{ detail.percent_of_total_amount }}%</strong></div>
+                                            <div class="desktop-summary-detail-metric"><span>금액 비중</span><strong>{{ detail.percent_of_total_amount }}%</strong></div>
+                                            <div class="desktop-summary-detail-metric"><span>건수 비중</span><strong>{{ detail.percent_of_total_count }}%</strong></div>
                                         </div>
-                                        <small>식권 {{ detail.tickets }}장 · 평균 {{ detail.average_tickets }}장/건</small>
+                                        <small class="desktop-summary-amount-ticket-note">총 식권 {{ detail.tickets }}장 · 평균 {{ detail.average_tickets }}장</small>
                                     </div>
                                     <div class="desktop-summary-amount-relations">
                                         <h4>관계별 구성</h4>
@@ -154,10 +166,9 @@
                     {% set ticket_selection.count = detail.count %}
                 {% endif %}
             {% endfor %}
-            <div class="desktop-summary-ticket-side-layout">
-                <div class="desktop-summary-ticket-detail-layout">
+            <div class="desktop-summary-ticket-detail-layout">
                     <div class="desktop-summary-ticket-selector">
-                        <div class="desktop-summary-table-head"><span>식권</span><span>건수</span><span>비율</span></div>
+                        <div class="desktop-summary-table-head"><span>식권</span><span>건수</span><span aria-hidden="true"></span><span>비율</span></div>
                         {% for detail in summary.ticket_count_details %}
                             <button
                                 type="button"
@@ -167,7 +178,8 @@
                                 {% if detail.count == 0 %}disabled{% endif %}
                             >
                                 <span>{{ detail.label }}</span>
-                                <span class="desktop-summary-inline-bar"><strong>{{ detail.count }}건</strong><i><b style="--bar-size: {{ detail.percent_of_total_count }}%"></b></i></span>
+                                <strong class="desktop-summary-ticket-option-count">{{ detail.count }}건</strong>
+                                <i class="desktop-summary-ticket-option-bar"><b style="--bar-size: {{ detail.percent_of_total_count }}%"></b></i>
                                 <span>{{ detail.percent_of_total_count }}%</span>
                             </button>
                         {% endfor %}
@@ -178,15 +190,14 @@
                                 <section class="desktop-summary-ticket-detail" data-ticket-count-detail="{{ detail.key }}" {% if detail.key != ticket_selection.key %}hidden{% endif %}>
                                     <div class="desktop-summary-ticket-detail-heading">
                                         <h3>{{ detail.label }} 상세</h3>
-                                        <span>{{ detail.count }}건</span>
                                     </div>
                                     <div class="desktop-summary-ticket-detail-grid">
                                         <div class="desktop-summary-ticket-summary">
                                             <div class="desktop-summary-detail-metrics">
-                                                <div class="desktop-summary-detail-metric desktop-summary-detail-metric-primary"><span>총액</span><strong>{{ detail.total_amount|money }}</strong></div>
+                                                <div class="desktop-summary-detail-metric desktop-summary-detail-metric-primary"><span>총 금액</span><strong>{{ detail.total_amount|money }}</strong></div>
                                                 <div class="desktop-summary-detail-metric"><span>입력 건수</span><strong>{{ detail.count }}건</strong></div>
-                                                <div class="desktop-summary-detail-metric"><span>전체 입력</span><strong>{{ detail.percent_of_total_count }}%</strong></div>
-                                                <div class="desktop-summary-detail-metric"><span>총 식권</span><strong>{{ detail.tickets }}장</strong></div>
+                                                <div class="desktop-summary-detail-metric"><span>금액 비중</span><strong>{{ ((detail.total_amount * 100 / summary.total_amount) if summary.total_amount else 0)|round(1) }}%</strong></div>
+                                                <div class="desktop-summary-detail-metric"><span>건수 비중</span><strong>{{ detail.percent_of_total_count }}%</strong></div>
                                             </div>
                                         </div>
                                         <div class="desktop-summary-ticket-compositions">
@@ -228,21 +239,6 @@
                             </section>
                         {% endif %}
                     </div>
-                </div>
-                <section class="desktop-summary-ticket-side-receipts" aria-label="접수 구분 현황">
-                    <h3>접수 구분 현황</h3>
-                    <div class="desktop-summary-table desktop-summary-side-table desktop-summary-data-table">
-                        <div class="desktop-summary-table-head"><span>구분</span><span>건수</span><span>금액</span><span>식권</span></div>
-                        {% for row in side_stats %}
-                            <div class="desktop-summary-table-row">
-                                <span>{{ row.side }}</span>
-                                <span>{{ row.count }}건</span>
-                                <strong>{{ row.amount|money }}</strong>
-                                <span>{{ row.tickets }}장</span>
-                            </div>
-                        {% endfor %}
-                    </div>
-                </section>
             </div>
         </section>
     </section>
